@@ -804,7 +804,12 @@ pre {
   cursor: pointer;
 }
 
-.mini-icon-button:hover {
+.mini-icon-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.mini-icon-button:hover:not(:disabled) {
   background: var(--blue-dark);
   border-color: var(--blue-dark);
   color: #fff;

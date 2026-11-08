@@ -106,6 +106,10 @@ const I18N = {
     page_go_to: "Go to page",
     table_package: "Package",
     table_latest: "Latest",
+    table_version: "Version",
+    no_default: "No default version",
+    install_pinned_only: "The Index has no default for this package. Choose a specific version.",
+    chain_no_default: "Install chain unavailable: an unpinned dependency has no default in this Index.",
     table_kind: "Kind",
     table_command: "Command",
     table_dependencies: "Deps",
@@ -296,6 +300,10 @@ const I18N = {
     page_go_to: "前往页面",
     table_package: "包名",
     table_latest: "最新",
+    table_version: "版本",
+    no_default: "无默认版本",
+    install_pinned_only: "索引未推荐此包的默认版本，请选择具体版本安装。",
+    chain_no_default: "无法生成安装链：至少一个未固定版本的依赖在索引中没有默认版本。",
     table_kind: "类型",
     table_command: "命令",
     table_dependencies: "依赖",
@@ -691,25 +699,28 @@ function buildInstallCommand(target, versionId = "") {
     : `taf install ${target} ${versionId}`;
 }
 
-function packageHasVersion(pkg, versionId) {
-  if (!pkg || isDefaultVersionAlias(versionId)) return true;
-  return pkg.versions.some((item) => item.versionId === versionId);
-}
-
 function findPackageByDependencyName(name) {
   const value = isNonEmptyString(name) ? name.trim() : "";
   if (!value) return null;
   if (state.packageMap.has(value)) return state.packageMap.get(value);
+  const commandPackage = state.index?.commands?.[value]?.package;
+  if (state.packageMap.has(commandPackage)) return state.packageMap.get(commandPackage);
   return state.packages.find((pkg) => pkg.commandName === value)
     || state.packages.find((pkg) => pkg.versions.some((version) => version.commandName === value))
     || null;
 }
 
-function resolvePackageVersion(pkg, versionId = "") {
+function resolvePackageVersion(pkg, versionId = "", targetName = pkg?.name) {
   if (!pkg) return "";
-  return packageHasVersion(pkg, versionId) && !isDefaultVersionAlias(versionId)
-    ? versionId
-    : pkg.latest;
+  if (!isDefaultVersionAlias(versionId)) {
+    return pkg.versions.some(item => item.versionId === versionId) ? versionId : "";
+  }
+  if (targetName === pkg.name) return pkg.latest;
+  // A historical command may have its own recommendation after a rename.
+  const command = state.index?.commands?.[targetName];
+  return command?.package === pkg.name && pkg.versions.some(
+    item => item.versionId === command.version && item.commandName === targetName
+  ) ? command.version : "";
 }
 
 function buildPackageHref(packageName, versionId = "") {
@@ -717,7 +728,7 @@ function buildPackageHref(packageName, versionId = "") {
   const params = new URLSearchParams();
   if (state.locale === "zh") params.set("lang", "zh");
   params.set("pkg", pkg ? pkg.name : packageName);
-  const resolvedVersion = resolvePackageVersion(pkg, versionId);
+  const resolvedVersion = resolvePackageVersion(pkg, versionId, packageName);
   if (resolvedVersion) params.set("ver", resolvedVersion);
   return `?${params.toString()}`;
 }
@@ -731,7 +742,7 @@ function navigateToPackage(packageName, versionId = "") {
   state.filters.depsOnly = false;
   state.filters.containerOnly = false;
   state.selectedPackage = pkg.name;
-  state.selectedVersion = resolvePackageVersion(pkg, versionId);
+  state.selectedVersion = resolvePackageVersion(pkg, versionId, packageName);
   state.pagination.revealSelected = true;
 
   renderFilterInputs();
@@ -1009,15 +1020,12 @@ function buildPackageRecord(packageName, rawEntry) {
   );
   versions.sort((a, b) => compareVersionId(b.versionId, a.versionId));
 
-  let latest = isNonEmptyString(entry.latest) ? entry.latest : "";
-  if (!latest && versions.length > 0) {
-    latest = versions[0].versionId;
-  }
-  let latestRecord = versions.find((item) => item.versionId === latest) || null;
-  if (!latestRecord && versions.length > 0) {
-    latestRecord = versions[0];
-    latest = latestRecord.versionId;
-  }
+  const latestRecord = isNonEmptyString(entry.latest)
+    ? versions.find(item => item.versionId === entry.latest) || null
+    : null;
+  const latest = latestRecord?.versionId || "";
+  // Sorting supports browsing; only the Index can recommend a default install.
+  const browseRecord = latestRecord || versions[0] || null;
   let recentVersion = isNonEmptyString(entry.recent_version) ? entry.recent_version : "";
   let recentAt = isNonEmptyString(entry.recent_at) ? entry.recent_at : "";
   let recentRecord = recentVersion
@@ -1037,16 +1045,16 @@ function buildPackageRecord(packageName, rawEntry) {
 
   const repositoryUrl = isNonEmptyString(entry.repository_url)
     ? entry.repository_url
-    : (latestRecord ? latestRecord.repositoryUrl : "");
-  const repositorySlug = latestRecord && isNonEmptyString(latestRecord.repositorySlug)
-    ? latestRecord.repositorySlug
+    : (browseRecord ? browseRecord.repositoryUrl : "");
+  const repositorySlug = browseRecord && isNonEmptyString(browseRecord.repositorySlug)
+    ? browseRecord.repositorySlug
     : deriveRepositorySlug(repositoryUrl);
-  const commandName = latestRecord && isNonEmptyString(latestRecord.commandName)
-    ? latestRecord.commandName
+  const commandName = browseRecord && isNonEmptyString(browseRecord.commandName)
+    ? browseRecord.commandName
     : (isNonEmptyString(asObject(entry.command).name) ? asObject(entry.command).name : "");
-  const kind = latestRecord ? latestRecord.kind : "tool";
-  const dependencyCount = latestRecord ? latestRecord.dependencyCount : 0;
-  const hasContainerImage = latestRecord ? latestRecord.hasContainerImage : false;
+  const kind = browseRecord ? browseRecord.kind : "tool";
+  const dependencyCount = browseRecord ? browseRecord.dependencyCount : 0;
+  const hasContainerImage = browseRecord ? browseRecord.hasContainerImage : false;
 
   const searchText = [
     packageName,
@@ -1070,6 +1078,7 @@ function buildPackageRecord(packageName, rawEntry) {
     hasContainerImage,
     versions,
     latestRecord,
+    browseRecord,
     recentVersion,
     recentAt,
     recentRecord,
@@ -1118,6 +1127,7 @@ function normalizeIndex(rawIndex) {
   return {
     generatedAt: isNonEmptyString(index.generated_at) ? index.generated_at : "",
     counts: asObject(index.counts),
+    commands: asObject(index.commands),
     packages,
     packageMap,
     repositories,
@@ -1448,20 +1458,20 @@ function ensureSelection(filteredPackages) {
   const selectedPackageExists = filteredPackages.some((pkg) => pkg.name === state.selectedPackage);
   if (!selectedPackageExists) {
     state.selectedPackage = filteredPackages[0].name;
-    state.selectedVersion = filteredPackages[0].latest;
+    state.selectedVersion = filteredPackages[0].browseRecord?.versionId || null;
     return;
   }
 
   const pkg = state.packageMap.get(state.selectedPackage);
   if (!pkg) {
     state.selectedPackage = filteredPackages[0].name;
-    state.selectedVersion = filteredPackages[0].latest;
+    state.selectedVersion = filteredPackages[0].browseRecord?.versionId || null;
     return;
   }
 
   const versionExists = pkg.versions.some((item) => item.versionId === state.selectedVersion);
   if (!versionExists) {
-    state.selectedVersion = pkg.latest;
+    state.selectedVersion = pkg.browseRecord?.versionId || null;
   }
 }
 
@@ -1624,7 +1634,7 @@ function renderPackages() {
 
     row.append(
       createPackageCell(pkg.name, "cell-package", t("table_package")),
-      createPackageCell(pkg.latest || "-", "cell-latest cell-mono", t("table_latest")),
+      createPackageCell(pkg.latest || t("no_default"), "cell-latest cell-mono", t("table_latest")),
       createPackageCell(kindLabel, "cell-kind", t("table_kind")),
       createPackageCell(pkg.commandName || "-", "cell-command cell-mono", t("table_command")),
       createPackageCell(String(pkg.dependencyCount), "cell-deps cell-center", t("table_dependencies")),
@@ -1633,7 +1643,7 @@ function renderPackages() {
 
     const choose = () => {
       state.selectedPackage = pkg.name;
-      state.selectedVersion = pkg.latest;
+      state.selectedVersion = pkg.browseRecord?.versionId || null;
       renderPackages();
       renderDetail();
       writeUrlState();
@@ -1889,7 +1899,7 @@ function renderVersionsTable(pkg) {
   const header = document.createElement("div");
   header.className = "mini-row header three";
   header.append(
-    createCell(t("table_latest")),
+    createCell(t("table_version")),
     createCell(t("table_kind")),
     createCell(t("table_tag"))
   );
@@ -1920,11 +1930,11 @@ function renderVersionsTable(pkg) {
 function buildInstallChain(pkg, version) {
   const lines = [];
   for (const dependency of version.dependencies) {
-    if (!dependency.versions.length) {
-      lines.push(buildInstallCommand(dependency.name));
-      continue;
-    }
-    for (const versionId of dependency.versions) {
+    for (const versionId of dependency.versions.length ? dependency.versions : [""]) {
+      if (isDefaultVersionAlias(versionId) &&
+          !resolvePackageVersion(findPackageByDependencyName(dependency.name), versionId, dependency.name)) {
+        return []; // Do not offer a partial copyable chain or guess a dependency pin.
+      }
       lines.push(buildInstallCommand(dependency.name, versionId));
     }
   }
@@ -1957,8 +1967,8 @@ function renderDependenciesExpanded(version) {
       ? dependency.versions
       : [t("none")];
     for (const versionId of normalizedVersions) {
-      const canLinkVersion = dependency.versions.length
-        && packageHasVersion(findPackageByDependencyName(dependency.name), versionId);
+      const canLinkVersion = dependency.versions.length &&
+        resolvePackageVersion(findPackageByDependencyName(dependency.name), versionId, dependency.name);
       const tag = canLinkVersion
         ? buildPackageJumpLink(dependency.name, versionId, versionId, "dep-version dep-link cell-mono")
         : document.createElement("span");
@@ -2115,7 +2125,7 @@ function renderDetail() {
 
   let version = pkg.versions.find((item) => item.versionId === state.selectedVersion);
   if (!version) {
-    version = pkg.latestRecord || pkg.versions[0] || null;
+    version = pkg.browseRecord;
     state.selectedVersion = version ? version.versionId : null;
   }
   if (!version) {
@@ -2129,11 +2139,14 @@ function renderDetail() {
   el.detailPane.classList.remove("hidden");
   el.detailName.textContent = pkg.name;
   el.detailKind.textContent = version.kind === "flow" ? t("kind_flow") : t("kind_tool");
-  el.detailLatest.textContent = `${t("latest_prefix")}: ${pkg.latest || "-"}`;
+  el.detailLatest.textContent = pkg.latest ? `${t("latest_prefix")}: ${pkg.latest}` : t("no_default");
 
-  el.installLatest.textContent = buildInstallCommand(pkg.name);
+  el.copyLatest.disabled = !pkg.latest;
+  el.installLatest.textContent = pkg.latest ? buildInstallCommand(pkg.name) : t("install_pinned_only");
   el.installVersion.textContent = buildInstallCommand(pkg.name, version.versionId);
-  el.installChain.textContent = buildInstallChain(pkg, version).join("\n");
+  const chain = buildInstallChain(pkg, version);
+  el.copyChain.disabled = !chain.length;
+  el.installChain.textContent = chain.length ? chain.join("\n") : t("chain_no_default");
   renderDetailActionLinks(version);
 
   el.detailMeta.textContent = "";
@@ -2549,14 +2562,14 @@ function bindEvents() {
   });
 
   el.copyLatest.addEventListener("click", () => {
-    handleCopy(el.installLatest.textContent || "");
+    if (!el.copyLatest.disabled) handleCopy(el.installLatest.textContent || "");
   });
 
   el.copyVersion.addEventListener("click", () => {
     handleCopy(el.installVersion.textContent || "");
   });
   el.copyChain.addEventListener("click", () => {
-    handleCopy(el.installChain.textContent || "");
+    if (!el.copyChain.disabled) handleCopy(el.installChain.textContent || "");
   });
 }
 

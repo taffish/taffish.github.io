@@ -31,6 +31,19 @@ Successful loads are cached in the browser Cache API. If a later live sync
 fails, the page continues showing the last available index data and displays a
 sync warning instead of rendering an empty registry.
 
+Only a package's explicit `latest` that points to a listed version is a default
+install recommendation. A null, missing (including older caches), or dangling
+pointer leaves the default unset. A version can still be displayed, linked and
+installed by its exact ID; the site's display order never creates a default.
+If an unpinned dependency has no known default, the site does not offer a
+partial install chain to copy.
+
+Run the offline regressions with `node tests/advisory-counts.test.js` and
+`node tests/default-selection.test.js`. With Playwright and Chromium available,
+`node tests/default-selection-browser.test.js` exercises the actual page using
+local fixtures, at desktop and mobile widths (set `CHROME_PATH` to use a local
+Chrome executable). It does not contact the Hub or modify the system clipboard.
+
 ## Files
 
 - `index.html`: app layout
