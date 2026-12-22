@@ -1,0 +1,4 @@
+* text=auto eol=lf
+public/** -text
+*.png -text
+*.woff2 -text

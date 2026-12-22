@@ -1,0 +1,26 @@
+/* Loaded only when the reader selects the dark palette. */
+:root {
+  --syntax-key: #dbbcf4;
+  --syntax-file: #edba91;
+  color-scheme: dark;
+  --paper: #0d111a;
+  --surface: #141a25;
+  --surface-quiet: #192231;
+  --ink: #edf2ff;
+  --body-copy: #cdd9ec;
+  --muted: #aabbd3;
+  --line: #37475e;
+  --blue: #96bfff;
+  --blue-dark: #bbd4ff;
+  --teal: #a3c4ff;
+  --copper: #d49e77;
+  --copper-dark: #f0bd97;
+  --mark: #48352c;
+  --selected: #293c59;
+  --on-action: #0d1b31;
+  --footer: #0c1018;
+  --shadow: none;
+}
+.nav-toggle img, .theme-picker img { filter: invert(1); }
+.model-row, .model-row.hub-row { background: var(--surface-quiet); }
+.history-hero-card { background: var(--surface); }

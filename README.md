@@ -1,68 +1,38 @@
-# taffish.github.io
+# TAFFISH Hub
 
-Static web registry for `taffish`, backed by `taffish-index`.
+[简体中文](README.cn.md) · [Website](https://taffish.github.io/) · [TAFFISH](https://taffish.com/) · [App Reader](AI-CONTRACT.md)
 
-## Features
+Explore tools and workflows, choose an exact package release, and check installation instructions, dependencies, platform support and test evidence. Search by App, task, command or parameter. The bilingual interface keeps the original help text in English. The command builder prepares editable shell drafts; it does not run software or read local inputs.
 
-- English + Chinese UI (default English, one-click switch in header)
-- Package search and filtering (`tool` / `flow`, dependencies only, container only)
-- Package sorting (`name` / recent accepted release time)
-- Package detail pane with versions, app meta descriptions, upstream source metadata, dependencies, platform constraints, container digest/platform metadata, platform digests, smoke/trust metadata, and install commands
-- Multi-backend smoke evidence for Docker, Podman, and Apptainer, including required/advisory policy roles, runtime versions, validation platforms, runner images, timestamps, and failure details when available
-- One-click copy for install commands, including full dependency-aware install chain
-- Curated [TAFFISH Flow Portal](https://taffish.github.io/flows/) for official
-  flow families, route pages, example reports, and links back into the Hub
-  registry
-- Warnings panel (from index build warnings)
-- Separate required-gate and current advisory-backend failure counts, with the
-  historical count and compatibility total kept in the advisory card when the
-  Index provides split counts, plus a direct link to the latest index build report
-- Sync failure panel with explicit retry, last successful sync time, CDN
-  fallback, and browser-cache fallback for transient GitHub/raw rate limits
-- Shareable URL state (`lang`, query, filters, selected package/version)
-- Repository cards built from the `repositories` section in index data
+## What the site publishes
 
-## Data Source
+- Start at `/en/` or `/zh/`. Old links to the root, `/browse/` and `/flows/` support the existing language and listing preferences. Explicit language links take precedence. Original Flow articles and reports keep their paths.
+- For readers without JavaScript, start with `/llms.txt`, then `/ai/{app}/index.json`. Resolve links relative to the file that contains them. Check the full version, source and digest before using a guide.
+- The build pins [TAFFISH Index](https://github.com/taffish/taffish-index) and its declared [Interface Catalog](https://github.com/taffish/interface-catalog) snapshot. Each release has exactly one binding: a bundled description, a catalog archive or explicit absence. Only verified, ready English help-v1 descriptions produce structured guides. Other releases remain browsable; the site never borrows a different version's guide. Unresolved bindings fail the build.
+- Check `/build-receipt.json` for provenance and coverage. `bindings_verified` refers to declared bindings, not to full library coverage. A release appearing in the Index is enough for automatic discovery; teaching pages, diagrams and public example reports are curated.
 
-- Primary: `https://raw.githubusercontent.com/taffish/taffish-index/main/index/index.json`
-- Fallback: `https://cdn.jsdelivr.net/gh/taffish/taffish-index@main/index/index.json`
+## Build and verify
 
-Successful loads are cached in the browser Cache API. If a later live sync
-fails, the page continues showing the last available index data and displays a
-sync warning instead of rendering an empty registry.
+Use Node.js 24 and GitHub API/raw access. No npm installation is needed. A read-only `GITHUB_TOKEN` is optional.
 
-Only a package's explicit `latest` that points to a listed version is a default
-install recommendation. A null, missing (including older caches), or dangling
-pointer leaves the default unset. A version can still be displayed, linked and
-installed by its exact ID; the site's display order never creates a default.
-If an unpinned dependency has no known default, the site does not offer a
-partial install chain to copy.
+```sh
+node build.mjs --live --cold
+node tests/full.mjs
+node serve.mjs
+```
 
-Run the offline regressions with `node tests/advisory-counts.test.js` and
-`node tests/default-selection.test.js`. With Playwright and Chromium available,
-`node tests/default-selection-browser.test.js` exercises the actual page using
-local fixtures, at desktop and mobile widths (set `CHROME_PATH` to use a local
-Chrome executable). It does not contact the Hub or modify the system clipboard.
+Open [the preview](http://127.0.0.1:49864/en/). In another terminal run `node browser/check.mjs` with Chrome ([checks](browser/README.md)). Use `node build.mjs --live` to reuse verified inputs. Local builds have `localOnly: true`. Keep work directories, browser profiles and receipts out of source control.
 
-## Files
+## Refresh and deployment
 
-- `index.html`: app layout
-- `styles.css`: responsive styles
-- `app.js`: index fetch, i18n, filters, and detail rendering
-- `flows/`: static flow portal pages and curated flow-family examples
+Use [the Pages workflow](.github/workflows/hub-pages.yml) with Pages set to **GitHub Actions**, not a source branch. It checks main pushes and pull requests. Manual runs default to validation only (`check_only`); `cold_cache` ignores restored inputs and output. Only the official repository's main branch with `HUB_PAGES_ENABLED=true` can deploy. Only the verified `.work/github/current/site` is uploaded.
 
-## Publish on GitHub Pages
+Hourly checks (minute 23 UTC) compare the Index with the **published** receipt. A timestamp-only change may keep the previous build. A new App, release, binding, catalog revision or generator change triggers validation. Invalid sources stop publication; failed deployments remain retryable. After launch, use `node health.mjs` from the deployed revision to check the last completed scheduled run and public receipt independently. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed or disabled; the check does not enable them.
 
-1. Create repository: `taffish/taffish.github.io`
-2. Push these files to `main`
-3. In repository settings, enable Pages from branch `main` (root)
+## Citation, contact and licenses
 
-## License
+Kaiyuan Han et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
 
-The website source code is licensed under the [Apache License 2.0](LICENSE).
+Contact: [support@taffish.com](mailto:support@taffish.com)
 
-Original website text and documentation-like content are licensed under
-[Creative Commons Attribution 4.0 International](CONTENT-LICENSE) (CC BY 4.0).
-
-Package metadata displayed by the website is loaded from `taffish-index` and is
-covered by the data license of that repository.
+Website code: [Apache-2.0](LICENSE). Original website text and documentation: [CC BY 4.0](CONTENT-LICENSE). See the [Index data license](shells/index-license.txt), [Interface Catalog license](shells/catalog-license.txt) and [icon notice](portal/static/assets/official/lucide-LICENSE.txt). Third-party software, descriptions, reports and assets retain their respective terms and attribution.

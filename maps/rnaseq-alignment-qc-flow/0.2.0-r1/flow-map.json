@@ -1,0 +1,321 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-alignment-qc-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-alignment-qc-flow",
+  "commit": "abde7eec0b2a0f66411dae2fb0cc6210a30206be",
+  "nodes": [
+    {
+      "id": "bams",
+      "kind": "input",
+      "label": {
+        "zh": "样本 BAM",
+        "en": "Sample BAMs"
+      },
+      "detail": {
+        "zh": "读取 BAM 表，按样本进行 quickcheck。",
+        "en": "Read the BAM manifest and quickcheck each sample."
+      },
+      "refs": [
+        {
+          "app": "samtools",
+          "version": "1.23.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            34,
+            38
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            359,
+            373
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gtf",
+      "kind": "input",
+      "label": {
+        "zh": "基因注释 GTF",
+        "en": "Gene annotation GTF"
+      },
+      "detail": {
+        "zh": "两条路线均需 GTF。提供 BED 不会替代 Qualimap 需要的 GTF。",
+        "en": "Both routes require GTF. A supplied BED does not replace Qualimap's GTF input."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2,
+            5
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            502,
+            521
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "kind": "input",
+      "label": {
+        "zh": "提供的注释 BED",
+        "en": "Supplied annotation BED"
+      },
+      "detail": {
+        "zh": "给出 --annotation-bed 时复制这份注释。",
+        "en": "When --annotation-bed is supplied the Flow copies that BED."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            375,
+            389
+          ]
+        }
+      ]
+    },
+    {
+      "id": "convert",
+      "kind": "stage",
+      "label": {
+        "zh": "GTF 转 BED",
+        "en": "Convert GTF to BED"
+      },
+      "detail": {
+        "zh": "未给 BED 时由 gffread 从本地 GTF 生成，并检查产物非空。",
+        "en": "When BED is absent, gffread derives it from the local GTF and the Flow checks that it is non-empty."
+      },
+      "refs": [
+        {
+          "app": "gffread",
+          "version": "0.12.9-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            375,
+            389
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "kind": "stage",
+      "label": {
+        "zh": "比对与转录本质控",
+        "en": "Alignment and RNA QC"
+      },
+      "detail": {
+        "zh": "Samtools 读取 BAM；RSeQC 的链方向及分布检查读取 BAM 与 BED；Qualimap rnaseq 读取 BAM 与 GTF。",
+        "en": "Samtools reads BAM. RSeQC uses BAM and BED for strand inference and read distribution. Qualimap rnaseq uses BAM and GTF."
+      },
+      "refs": [
+        {
+          "app": "samtools",
+          "version": "1.23.1-r1"
+        },
+        {
+          "app": "rseqc",
+          "version": "5.0.4-r2"
+        },
+        {
+          "app": "qualimap",
+          "version": "2.3-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            415,
+            434
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            451,
+            482
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            500,
+            521
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "kind": "output",
+      "label": {
+        "zh": "样本指标与 MultiQC",
+        "en": "Sample metrics and MultiQC"
+      },
+      "detail": {
+        "zh": "流程从多种工具的输出提取指标并汇总样本表；MultiQC 扫描输出目录。",
+        "en": "The Flow extracts sample metrics from tool outputs and builds a summary table. MultiQC scans the output directory."
+      },
+      "refs": [
+        {
+          "app": "multiqc",
+          "version": "1.35-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            532,
+            547
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            557,
+            565
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "make-bed",
+      "label": {
+        "zh": "从 GTF 导出 BED",
+        "en": "Derive BED from GTF"
+      },
+      "note": {
+        "zh": "没有另行提供 BED 时才调用 gffread。",
+        "en": "gffread is called only when a separate BED is not supplied."
+      },
+      "stops": [
+        "bams",
+        "gtf",
+        "convert",
+        "metrics",
+        "summary"
+      ]
+    },
+    {
+      "id": "supply-bed",
+      "label": {
+        "zh": "已有注释 BED",
+        "en": "Use an existing BED"
+      },
+      "note": {
+        "zh": "同时提供 GTF 和 BED，略过注释转换。",
+        "en": "Supply both GTF and BED to skip the conversion."
+      },
+      "stops": [
+        "bams",
+        "gtf",
+        "bed",
+        "metrics",
+        "summary"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "gtf",
+      "to": "convert",
+      "label": {
+        "zh": "本地 GTF",
+        "en": "Local GTF"
+      },
+      "routes": [
+        "make-bed"
+      ]
+    },
+    {
+      "from": "convert",
+      "to": "metrics",
+      "label": {
+        "zh": "生成的 BED",
+        "en": "Derived BED"
+      },
+      "routes": [
+        "make-bed"
+      ]
+    },
+    {
+      "from": "bed",
+      "to": "metrics",
+      "label": {
+        "zh": "提供的 BED",
+        "en": "Supplied BED"
+      },
+      "routes": [
+        "supply-bed"
+      ]
+    },
+    {
+      "from": "bams",
+      "to": "metrics",
+      "label": {
+        "zh": "样本 BAM",
+        "en": "Sample BAMs"
+      },
+      "routes": [
+        "make-bed",
+        "supply-bed"
+      ]
+    },
+    {
+      "from": "gtf",
+      "to": "metrics",
+      "label": {
+        "zh": "Qualimap 用 GTF",
+        "en": "GTF for Qualimap"
+      },
+      "routes": [
+        "make-bed",
+        "supply-bed"
+      ]
+    },
+    {
+      "from": "metrics",
+      "to": "summary",
+      "label": {
+        "zh": "样本 QC 输出",
+        "en": "Per-sample QC outputs"
+      },
+      "routes": [
+        "make-bed",
+        "supply-bed"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从 BAM 与注释到比对质控",
+    "en": "From BAMs and annotation to alignment QC"
+  },
+  "intro": {
+    "zh": "Samtools、RSeQC 和 Qualimap 检查同一批样本，不是三个首尾相接的步骤。两条路线区别在于供 RSeQC 使用的 BED 来自哪里。",
+    "en": "Samtools, RSeQC and Qualimap inspect the same samples; one does not feed the next. The routes differ in the source of the BED annotation used by RSeQC."
+  }
+}

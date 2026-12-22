@@ -1,0 +1,337 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-enrichment-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-enrichment-flow",
+  "commit": "633a13101b74274ac1abd3c85021c1b61c235494",
+  "nodes": [
+    {
+      "id": "list",
+      "kind": "input",
+      "label": {
+        "zh": "选定的基因清单",
+        "en": "Selected gene list"
+      },
+      "detail": {
+        "zh": "ORA 使用规范化的 gene_id 清单；可选的背景清单适用于基因清单路径。",
+        "en": "ORA uses a normalized gene_id list; an optional background list applies to the gene-list route."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            332,
+            356
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            539,
+            549
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            569,
+            577
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ranked",
+      "kind": "input",
+      "label": {
+        "zh": "带分数的基因表",
+        "en": "Ranked genes and scores"
+      },
+      "detail": {
+        "zh": "GSEA 使用含基因 ID 及分数的规范化排序表。",
+        "en": "GSEA uses a normalized table of ranked gene IDs and scores."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            342,
+            346
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            541,
+            547
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            569,
+            578
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sets",
+      "kind": "input",
+      "label": {
+        "zh": "GMT 基因集",
+        "en": "GMT gene sets"
+      },
+      "detail": {
+        "zh": "本地 GMT 为所有模式提供基因集定义。",
+        "en": "The local GMT provides gene-set definitions for all modes."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            327,
+            331
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            392,
+            394
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            455,
+            462
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enrich",
+      "kind": "stage",
+      "label": {
+        "zh": "检验基因集",
+        "en": "Test enrichment"
+      },
+      "detail": {
+        "zh": "enrichment-r 根据输入选择 ORA、GSEA 或联合分析。两种分析不是依次执行的两个 Flow。",
+        "en": "enrichment-r selects ORA, GSEA or combined analysis by input. These are not sequential Flows."
+      },
+      "refs": [
+        {
+          "app": "enrichment-r",
+          "version": "0.1.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            539,
+            560
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            569,
+            579
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "kind": "output",
+      "label": {
+        "zh": "富集结果与摘要",
+        "en": "Enrichment tables and summary"
+      },
+      "detail": {
+        "zh": "流程保留 ORA 和 GSEA 表及 enrichment_summary.tsv；文件存在不表示相应方法一定有命中。",
+        "en": "The Flow retains ORA and GSEA tables plus enrichment_summary.tsv. A table's existence alone does not imply any hits."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            588,
+            597
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plot",
+      "kind": "output",
+      "label": {
+        "zh": "富集点图",
+        "en": "Enrichment dot plot"
+      },
+      "detail": {
+        "zh": "绘图程序读取两个结果表，生成 PDF 和 PNG；图是结果的展示而不是新检验。",
+        "en": "A plotting script reads the result tables to produce PDF and PNG views, not additional tests."
+      },
+      "refs": [
+        {
+          "app": "enrichment-r",
+          "version": "0.1.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            607,
+            625
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            750,
+            760
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "ora",
+      "label": {
+        "zh": "基因清单：ORA",
+        "en": "Gene list: ORA"
+      },
+      "note": {
+        "zh": "提供 gene-list 而不提供 ranked-genes。",
+        "en": "Supply gene-list without ranked-genes."
+      },
+      "stops": [
+        "list",
+        "sets",
+        "enrich",
+        "tables",
+        "plot"
+      ]
+    },
+    {
+      "id": "gsea",
+      "label": {
+        "zh": "排序基因：GSEA",
+        "en": "Ranked genes: GSEA"
+      },
+      "note": {
+        "zh": "提供 ranked-genes 而不提供 gene-list。",
+        "en": "Supply ranked-genes without gene-list."
+      },
+      "stops": [
+        "ranked",
+        "sets",
+        "enrich",
+        "tables",
+        "plot"
+      ]
+    },
+    {
+      "id": "both",
+      "label": {
+        "zh": "联合输入",
+        "en": "Both inputs"
+      },
+      "note": {
+        "zh": "同一次调用传入基因清单和排序表。",
+        "en": "Pass both the list and the ranking to one enrichment call."
+      },
+      "stops": [
+        "list",
+        "ranked",
+        "sets",
+        "enrich",
+        "tables",
+        "plot"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "list",
+      "to": "enrich",
+      "label": {
+        "zh": "规范化基因 ID",
+        "en": "Normalized gene IDs"
+      },
+      "routes": [
+        "ora",
+        "both"
+      ]
+    },
+    {
+      "from": "ranked",
+      "to": "enrich",
+      "label": {
+        "zh": "基因 ID 与排序分数",
+        "en": "Ranked IDs and scores"
+      },
+      "routes": [
+        "gsea",
+        "both"
+      ]
+    },
+    {
+      "from": "sets",
+      "to": "enrich",
+      "label": {
+        "zh": "GMT 基因集",
+        "en": "GMT gene sets"
+      },
+      "routes": [
+        "ora",
+        "gsea",
+        "both"
+      ]
+    },
+    {
+      "from": "enrich",
+      "to": "tables",
+      "label": {
+        "zh": "按模式生成的结果和摘要",
+        "en": "Mode-specific results and summary"
+      },
+      "routes": [
+        "ora",
+        "gsea",
+        "both"
+      ]
+    },
+    {
+      "from": "tables",
+      "to": "plot",
+      "label": {
+        "zh": "富集结果 TSV",
+        "en": "Enrichment TSVs"
+      },
+      "routes": [
+        "ora",
+        "gsea",
+        "both"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从基因集合或排序表到富集结果",
+    "en": "From a gene list or ranking to enrichment results"
+  },
+  "intro": {
+    "zh": "至少给出基因清单或排序表之一，并提供本地 GMT 基因集。也可同时给两种输入：此时后端一次调用同时接收两者。",
+    "en": "Supply a gene list, a ranked table, or both, plus a local GMT gene-set file. When both inputs are present the backend receives them in one call."
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-denovo-annotation-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-denovo-annotation-flow",
+  "commit": "b86edc3dff7e51027fb887f1a356b5b9c950b786",
+  "title": {
+    "zh": "从转录本预测编码产物与注释",
+    "en": "From transcripts to coding predictions and annotation"
+  },
+  "intro": {
+    "zh": "对比仅做编码预测和增加同源比对时的输出。可选 GO 表需配合蛋白库；此图不展开 GO 基因集生成。",
+    "en": "Compare coding prediction alone with added similarity search. The optional GO map requires a protein database; gene-set export is not shown."
+  },
+  "nodes": [
+    {
+      "id": "transcripts",
+      "kind": "input",
+      "label": {
+        "zh": "转录本 FASTA",
+        "en": "Transcript FASTA"
+      },
+      "detail": {
+        "zh": "输入已组装的转录本序列，而不是原始 FASTQ。",
+        "en": "Start with assembled transcript sequences rather than raw reads."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            160,
+            173
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            228,
+            242
+          ]
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "stage",
+      "label": {
+        "zh": "预测编码序列",
+        "en": "Predict coding sequences"
+      },
+      "detail": {
+        "zh": "TransDecoder 先找长 ORF，再预测编码序列，保留预测的蛋白和 CDS。",
+        "en": "TransDecoder finds long ORFs, then predicts coding sequences, retaining proteins and CDS."
+      },
+      "refs": [
+        {
+          "app": "transdecoder",
+          "version": "6.0.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            404,
+            435
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            437,
+            450
+          ]
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "kind": "input",
+      "label": {
+        "zh": "参考蛋白 FASTA",
+        "en": "Reference protein FASTA"
+      },
+      "detail": {
+        "zh": "有 --protein-db 时，以所提供的蛋白序列建立比对库。",
+        "en": "When --protein-db is supplied, the provided protein sequences become the search database."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            172,
+            187
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            487,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "similarity",
+      "kind": "stage",
+      "label": {
+        "zh": "寻找蛋白同源匹配",
+        "en": "Search protein matches"
+      },
+      "detail": {
+        "zh": "以预测蛋白为查询，在参考蛋白库中搜索匹配，写出命中明细。",
+        "en": "DIAMOND searches predicted proteins against the reference database and writes hit records."
+      },
+      "refs": [
+        {
+          "app": "diamond",
+          "version": "2.2.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            487,
+            515
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "kind": "output",
+      "label": {
+        "zh": "转录本注释表",
+        "en": "Transcript annotation table"
+      },
+      "detail": {
+        "zh": "transcript_annotation.tsv 记录编码状态和适用的匹配字段。没有数据库时跳过搜索；no_hit 不代表已经搜索了某个外部库。",
+        "en": "transcript_annotation.tsv records coding status and applicable hit fields. Without a database no search runs; no_hit is not evidence that a particular database was searched."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            235,
+            242
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            522,
+            549
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            573,
+            596
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "pred",
+      "label": {
+        "zh": "仅编码预测",
+        "en": "Coding prediction only"
+      },
+      "note": {
+        "zh": "省略 --protein-db 时仍生成编码产物和注释表，不增加同源证据。",
+        "en": "Without --protein-db the flow still writes predictions and a table, but no similarity evidence."
+      },
+      "stops": [
+        "transcripts",
+        "predict",
+        "table"
+      ]
+    },
+    {
+      "id": "hits",
+      "label": {
+        "zh": "增加蛋白同源证据",
+        "en": "Add protein similarity evidence"
+      },
+      "note": {
+        "zh": "提供 --protein-db 后，预测蛋白用于搜索；有无命中取决于数据。",
+        "en": "With --protein-db, predicted proteins become queries; hits depend on the data."
+      },
+      "stops": [
+        "transcripts",
+        "predict",
+        "database",
+        "similarity",
+        "table"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "transcripts",
+      "to": "predict",
+      "label": {
+        "zh": "转录本序列",
+        "en": "Transcript sequences"
+      },
+      "routes": [
+        "pred",
+        "hits"
+      ]
+    },
+    {
+      "from": "predict",
+      "to": "table",
+      "label": {
+        "zh": "预测蛋白与转录本映射",
+        "en": "Coding calls and transcript mapping"
+      },
+      "routes": [
+        "pred",
+        "hits"
+      ]
+    },
+    {
+      "from": "predict",
+      "to": "similarity",
+      "label": {
+        "zh": "预测蛋白序列",
+        "en": "Predicted protein sequences"
+      },
+      "routes": [
+        "hits"
+      ]
+    },
+    {
+      "from": "database",
+      "to": "similarity",
+      "label": {
+        "zh": "参考蛋白库",
+        "en": "Reference protein database"
+      },
+      "routes": [
+        "hits"
+      ]
+    },
+    {
+      "from": "similarity",
+      "to": "table",
+      "label": {
+        "zh": "命中信息（若有）",
+        "en": "Hit records, if any"
+      },
+      "routes": [
+        "hits"
+      ]
+    }
+  ]
+}

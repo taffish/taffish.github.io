@@ -1,0 +1,267 @@
+[
+  {
+    "app": "rnaseq-standard-flow",
+    "version": "0.3.0-r1",
+    "commit": "54ac107a934f7772bfafa90bdb7c6e1e7210acd4",
+    "area": "rnaseq",
+    "kind": "complete",
+    "order": 10,
+    "inputs": [
+      "FASTQ",
+      "TSV",
+      "FASTA",
+      "GTF",
+      "GFF3",
+      "GMT"
+    ],
+    "outputs": {
+      "zh": "表达矩阵、差异表达结果与项目报告",
+      "en": "Expression matrices, differential results and project report"
+    }
+  },
+  {
+    "app": "rnaseq-index-flow",
+    "version": "0.2.0-r1",
+    "commit": "fdaa4a55f7827a531a7539c48171f69e970efbbc",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 20,
+    "inputs": [
+      "FASTA",
+      "GTF",
+      "GFF3",
+      "TSV"
+    ],
+    "outputs": {
+      "zh": "转录本 FASTA、基因映射与定量索引",
+      "en": "Transcript FASTA, gene mapping and quantification indexes"
+    }
+  },
+  {
+    "app": "rnaseq-expression-flow",
+    "version": "0.2.0-r1",
+    "commit": "919b315ad3a21068c2b6aacc3afada85b4199efd",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 30,
+    "inputs": [
+      "FASTQ"
+    ],
+    "outputs": {
+      "zh": "转录本与基因表达矩阵",
+      "en": "Transcript and gene expression matrices"
+    }
+  },
+  {
+    "app": "rnaseq-alignment-flow",
+    "version": "0.2.0-r1",
+    "commit": "62ae82977e8c5c35cc288adfdce9de64db419ca8",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 40,
+    "inputs": [
+      "FASTQ"
+    ],
+    "outputs": {
+      "zh": "坐标排序的 BAM 与 BAI 索引",
+      "en": "Coordinate-sorted BAMs and BAI indexes"
+    }
+  },
+  {
+    "app": "rnaseq-alignment-qc-flow",
+    "version": "0.2.0-r1",
+    "commit": "abde7eec0b2a0f66411dae2fb0cc6210a30206be",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 50,
+    "inputs": [
+      "BAM",
+      "GTF",
+      "BED"
+    ],
+    "outputs": {
+      "zh": "样本比对质控指标与 MultiQC 报告",
+      "en": "Alignment QC metrics and MultiQC report"
+    }
+  },
+  {
+    "app": "rnaseq-count-flow",
+    "version": "0.2.0-r1",
+    "commit": "9ae73cdde467a0bd71b46f834c9fabc22059c25e",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 60,
+    "inputs": [
+      "BAM",
+      "GTF"
+    ],
+    "outputs": {
+      "zh": "基因计数矩阵与分配摘要",
+      "en": "Gene count matrix and assignment summary"
+    }
+  },
+  {
+    "app": "rnaseq-denovo-assembly-flow",
+    "version": "0.2.0-r1",
+    "commit": "ba167e98aeaad5548095bd2214c63224e9d33cbb",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 70,
+    "inputs": [
+      "FASTQ"
+    ],
+    "outputs": {
+      "zh": "筛选后的转录本 FASTA 与组装统计",
+      "en": "Filtered transcript FASTA and assembly statistics"
+    }
+  },
+  {
+    "app": "rnaseq-denovo-expression-flow",
+    "version": "0.2.0-r1",
+    "commit": "6605ad97bcea7519768f38c174d25baae3b26a49",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 80,
+    "inputs": [
+      "FASTA",
+      "FASTQ"
+    ],
+    "outputs": {
+      "zh": "转录本计数与 TPM 矩阵",
+      "en": "Transcript count and TPM matrices"
+    }
+  },
+  {
+    "app": "rnaseq-denovo-annotation-flow",
+    "version": "0.2.0-r1",
+    "commit": "b86edc3dff7e51027fb887f1a356b5b9c950b786",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 90,
+    "inputs": [
+      "FASTA"
+    ],
+    "outputs": {
+      "zh": "转录本注释表",
+      "en": "Transcript annotation table"
+    }
+  },
+  {
+    "app": "rnaseq-de-flow",
+    "version": "0.2.0-r1",
+    "commit": "b1d03524100dcf85e7b80d08fd2f2f1e6006f255",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 100,
+    "inputs": [
+      "TSV"
+    ],
+    "outputs": {
+      "zh": "差异表达结果表与样本 PCA",
+      "en": "Differential expression tables and sample PCA"
+    }
+  },
+  {
+    "app": "rnaseq-enrichment-flow",
+    "version": "0.2.0-r1",
+    "commit": "633a13101b74274ac1abd3c85021c1b61c235494",
+    "area": "rnaseq",
+    "kind": "module",
+    "order": 110,
+    "inputs": [
+      "GMT",
+      "TSV"
+    ],
+    "outputs": {
+      "zh": "富集结果表与点图",
+      "en": "Enrichment tables and dot plots"
+    }
+  },
+  {
+    "app": "rnaseq-report-flow",
+    "version": "0.3.0-r2",
+    "commit": "3bbbb1b21ab5535c410d39521b587f536bb4d73e",
+    "area": "rnaseq",
+    "kind": "support",
+    "order": 120,
+    "inputs": [],
+    "outputs": {
+      "zh": "HTML 项目报告与阅读指南",
+      "en": "HTML project report and reading guide"
+    }
+  },
+  {
+    "app": "rnaseq-yeast-get-data",
+    "version": "0.1.0-r2",
+    "commit": "554d2e15e21d45a6971ef8e7a5737c4f3f9cc47d",
+    "area": "rnaseq",
+    "kind": "support",
+    "order": 130,
+    "inputs": [],
+    "outputs": {
+      "zh": "酵母示例数据或下载计划",
+      "en": "Yeast sample data or download plan"
+    }
+  },
+  {
+    "app": "ngs-qc-flow",
+    "version": "0.2.0-r1",
+    "commit": "7521db5229ddcfa28a286bf4096f4788b7d350aa",
+    "area": "qc",
+    "kind": "standalone",
+    "order": 10,
+    "inputs": [
+      "FASTQ"
+    ],
+    "outputs": {
+      "zh": "FastQC 与 MultiQC 质控报告",
+      "en": "FastQC and MultiQC reports"
+    }
+  },
+  {
+    "app": "bam-qc-flow",
+    "version": "0.2.0-r1",
+    "commit": "27741bad81874b8762b76545520a40a516b87b34",
+    "area": "qc",
+    "kind": "standalone",
+    "order": 20,
+    "inputs": [
+      "BAM",
+      "BED"
+    ],
+    "outputs": {
+      "zh": "比对与深度指标、样本质控报告",
+      "en": "Alignment and depth metrics, sample QC reports"
+    }
+  },
+  {
+    "app": "blast-flow",
+    "version": "0.3.0-r1",
+    "commit": "d947d850f05f0127f75be0b7f4693a4462e97a64",
+    "area": "search",
+    "kind": "standalone",
+    "order": 10,
+    "inputs": [
+      "FASTA"
+    ],
+    "outputs": {
+      "zh": "BLAST 搜索结果（默认 TSV）",
+      "en": "BLAST search results (TSV by default)"
+    }
+  },
+  {
+    "app": "phylogeny-flow",
+    "version": "0.2.0-r1",
+    "commit": "26c89aa7c51e24cf39d728179d6805b45c6d8507",
+    "area": "phylogeny",
+    "kind": "standalone",
+    "order": 10,
+    "inputs": [
+      "FASTA"
+    ],
+    "outputs": {
+      "zh": "Newick 系统发育树与报告",
+      "en": "Newick tree and report"
+    }
+  }
+]

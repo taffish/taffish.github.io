@@ -1,0 +1,314 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "blast-flow",
+  "version": "0.3.0-r1",
+  "repository": "taffish/blast-flow",
+  "commit": "d947d850f05f0127f75be0b7f4693a4462e97a64",
+  "nodes": [
+    {
+      "id": "reference",
+      "kind": "input",
+      "label": {
+        "zh": "建库 FASTA",
+        "en": "Database FASTA"
+      },
+      "detail": {
+        "zh": "--db-fasta 提供建库序列，不是查询序列。",
+        "en": "--db-fasta provides the database sequences, not the queries."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1,
+            14
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            95,
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "kind": "input",
+      "label": {
+        "zh": "查询 FASTA",
+        "en": "Query FASTA"
+      },
+      "detail": {
+        "zh": "--query 独立传给搜索程序，不参与建库。",
+        "en": "--query goes directly to the search program; it is not used to build the database."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1,
+            14
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            221,
+            231
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nucl",
+      "kind": "stage",
+      "label": {
+        "zh": "核酸数据库",
+        "en": "Nucleotide database"
+      },
+      "detail": {
+        "zh": "blastn、tblastn 或 tblastx 使用核酸库。",
+        "en": "blastn, tblastn and tblastx use a nucleotide database."
+      },
+      "refs": [
+        {
+          "app": "blast",
+          "version": "2.17.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            61,
+            86
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            203,
+            210
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prot",
+      "kind": "stage",
+      "label": {
+        "zh": "蛋白数据库",
+        "en": "Protein database"
+      },
+      "detail": {
+        "zh": "blastp 或 blastx 使用蛋白库。",
+        "en": "blastp and blastx use a protein database."
+      },
+      "refs": [
+        {
+          "app": "blast",
+          "version": "2.17.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            61,
+            86
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            211,
+            218
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "kind": "stage",
+      "label": {
+        "zh": "搜索本地数据库",
+        "en": "Search the local database"
+      },
+      "detail": {
+        "zh": "所选 BLAST 程序同时读取 query 和刚生成的数据库前缀，按 outfmt 写结果。",
+        "en": "The selected BLAST program reads the query and the new database prefix and writes results in the requested outfmt."
+      },
+      "refs": [
+        {
+          "app": "blast",
+          "version": "2.17.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            221,
+            232
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hits",
+      "kind": "output",
+      "label": {
+        "zh": "比对结果文件",
+        "en": "Search result file"
+      },
+      "detail": {
+        "zh": "默认写入 03_results/blast_hits.tsv（outfmt 6）；文件名和格式均可改变。流程检查结果文件存在，而非要求命中。",
+        "en": "The default is 03_results/blast_hits.tsv (outfmt 6); the name and format can change. The Flow checks file existence, not that there was a hit."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            9,
+            15
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            150,
+            155
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            221,
+            232
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "nucleotide",
+      "label": {
+        "zh": "检索核酸库",
+        "en": "Search a nucleotide database"
+      },
+      "note": {
+        "zh": "按数据库类型归组，包括翻译搜索。",
+        "en": "Grouped by database type, including translated searches."
+      },
+      "stops": [
+        "reference",
+        "nucl",
+        "query",
+        "search",
+        "hits"
+      ]
+    },
+    {
+      "id": "protein",
+      "label": {
+        "zh": "检索蛋白库",
+        "en": "Search a protein database"
+      },
+      "note": {
+        "zh": "blastp 和 blastx 都走这条建库路线，查询类型各有要求。",
+        "en": "blastp and blastx share this database route but take different query types."
+      },
+      "stops": [
+        "reference",
+        "prot",
+        "query",
+        "search",
+        "hits"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "reference",
+      "to": "nucl",
+      "label": {
+        "zh": "核酸 FASTA",
+        "en": "Nucleotide FASTA"
+      },
+      "routes": [
+        "nucleotide"
+      ]
+    },
+    {
+      "from": "reference",
+      "to": "prot",
+      "label": {
+        "zh": "蛋白 FASTA",
+        "en": "Protein FASTA"
+      },
+      "routes": [
+        "protein"
+      ]
+    },
+    {
+      "from": "nucl",
+      "to": "search",
+      "label": {
+        "zh": "核酸库前缀",
+        "en": "Nucleotide database prefix"
+      },
+      "routes": [
+        "nucleotide"
+      ]
+    },
+    {
+      "from": "prot",
+      "to": "search",
+      "label": {
+        "zh": "蛋白库前缀",
+        "en": "Protein database prefix"
+      },
+      "routes": [
+        "protein"
+      ]
+    },
+    {
+      "from": "query",
+      "to": "search",
+      "label": {
+        "zh": "查询序列",
+        "en": "Query sequences"
+      },
+      "routes": [
+        "nucleotide",
+        "protein"
+      ]
+    },
+    {
+      "from": "search",
+      "to": "hits",
+      "label": {
+        "zh": "按 outfmt 写出的结果",
+        "en": "Requested output format"
+      },
+      "routes": [
+        "nucleotide",
+        "protein"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从两个 FASTA 到本地 BLAST 搜索结果",
+    "en": "From database and query FASTA to BLAST results"
+  },
+  "intro": {
+    "zh": "先用参考 FASTA 建本地数据库，再用另一份查询 FASTA 检索。数据库类型必须与所选程序匹配。",
+    "en": "Build a local database from the reference FASTA, then search it with the separate query FASTA. Database type must match the selected program."
+  }
+}

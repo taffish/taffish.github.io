@@ -1,0 +1,293 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-de-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-de-flow",
+  "commit": "b1d03524100dcf85e7b80d08fd2f2f1e6006f255",
+  "nodes": [
+    {
+      "id": "inputs",
+      "kind": "input",
+      "label": {
+        "zh": "计数、样本与比较",
+        "en": "Counts, samples and contrast"
+      },
+      "detail": {
+        "zh": "需要 counts、metadata、design 和 contrast；不能用只有 TPM 的表冒充计数输入。",
+        "en": "Supply counts, metadata, design and contrast. The input is a count matrix, not a TPM table."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2,
+            6
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            40,
+            44
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            418,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "kind": "stage",
+      "label": {
+        "zh": "DESeq2 基础拟合",
+        "en": "Base DESeq2 fit"
+      },
+      "detail": {
+        "zh": "rnaseq-deseq2 对原始计数和样本信息运行不收缩的比较，并生成标准化计数与 VST 矩阵。",
+        "en": "rnaseq-deseq2 uses counts and metadata for the unshrunken comparison; the base run also produces normalized counts and a VST matrix."
+      },
+      "refs": [
+        {
+          "app": "bioconductor-rnaseq",
+          "version": "3.23-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            418,
+            432
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            465,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shrink",
+      "kind": "stage",
+      "label": {
+        "zh": "可选 LFC 收缩",
+        "en": "Optional LFC shrinkage"
+      },
+      "detail": {
+        "zh": "ashr 或 apeglm 触发对同一计数和样本信息的另一次调用，不把基础结果表传给第二步。apeglm 要求 coef。",
+        "en": "ashr or apeglm triggers a second call on the same counts and metadata, not on the base results table. apeglm also requires a coefficient."
+      },
+      "refs": [
+        {
+          "app": "bioconductor-rnaseq",
+          "version": "3.23-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            151,
+            154
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            177,
+            181
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            441,
+            456
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "kind": "output",
+      "label": {
+        "zh": "差异结果表",
+        "en": "Differential result tables"
+      },
+      "detail": {
+        "zh": "results.tsv 总是取基础结果。启用收缩才把第二次调用的结果存为 results_shrunken.tsv；否则该文件是基础表副本。",
+        "en": "results.tsv always comes from the base run. results_shrunken.tsv holds the second fit when enabled, otherwise a copy of the ordinary table."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            465,
+            472
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pca",
+      "kind": "output",
+      "label": {
+        "zh": "样本 PCA",
+        "en": "Sample PCA"
+      },
+      "detail": {
+        "zh": "PCA 使用基础拟合的 VST 矩阵和样本信息，而不是收缩后的结果表。",
+        "en": "PCA uses the base fit's VST matrix and sample metadata, not the shrunken results table."
+      },
+      "refs": [
+        {
+          "app": "bioconductor-rnaseq",
+          "version": "3.23-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            471,
+            472
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            478,
+            495
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "ordinary",
+      "label": {
+        "zh": "基础比较",
+        "en": "Unshrunken comparison"
+      },
+      "note": {
+        "zh": "--lfc-shrink none，不做第二次拟合。",
+        "en": "With --lfc-shrink none, there is no second fit."
+      },
+      "stops": [
+        "inputs",
+        "fit",
+        "tables",
+        "pca"
+      ]
+    },
+    {
+      "id": "shrunken",
+      "label": {
+        "zh": "增加 LFC 收缩",
+        "en": "Include LFC shrinkage"
+      },
+      "note": {
+        "zh": "选择受支持的收缩方法；基础结果和 PCA 链路不变。",
+        "en": "Select a supported shrinkage method; the base results and PCA path remain unchanged."
+      },
+      "stops": [
+        "inputs",
+        "fit",
+        "shrink",
+        "tables",
+        "pca"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "inputs",
+      "to": "fit",
+      "label": {
+        "zh": "计数与比较设计",
+        "en": "Counts and comparison design"
+      },
+      "routes": [
+        "ordinary",
+        "shrunken"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "shrink",
+      "label": {
+        "zh": "相同输入及收缩选项",
+        "en": "Same inputs and shrinkage options"
+      },
+      "routes": [
+        "shrunken"
+      ]
+    },
+    {
+      "from": "fit",
+      "to": "tables",
+      "label": {
+        "zh": "基础差异结果",
+        "en": "Unshrunken results"
+      },
+      "routes": [
+        "ordinary",
+        "shrunken"
+      ]
+    },
+    {
+      "from": "shrink",
+      "to": "tables",
+      "label": {
+        "zh": "收缩后的差异结果",
+        "en": "Shrunken results"
+      },
+      "routes": [
+        "shrunken"
+      ]
+    },
+    {
+      "from": "fit",
+      "to": "pca",
+      "label": {
+        "zh": "VST 矩阵",
+        "en": "VST matrix"
+      },
+      "routes": [
+        "ordinary",
+        "shrunken"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "pca",
+      "label": {
+        "zh": "样本信息",
+        "en": "Sample metadata"
+      },
+      "routes": [
+        "ordinary",
+        "shrunken"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从计数矩阵到差异表达结果",
+    "en": "From a count matrix to differential expression"
+  },
+  "intro": {
+    "zh": "计数矩阵、样本信息、设计式和比较定义决定本次分析。这里区分普通差异结果和可选的 LFC 收缩，不穷举诊断图。",
+    "en": "The count matrix, sample metadata, design and contrast define the analysis. The map distinguishes ordinary results from optional LFC shrinkage; it does not list every diagnostic plot."
+  }
+}

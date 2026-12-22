@@ -1,0 +1,46 @@
+.ref-overview{max-width:66rem;margin:1.15rem auto 3rem}
+.ref-overview .term-title{margin:1.1rem 0}
+.ref-overview .term-title small{font-size:.46em;letter-spacing:normal;color:var(--muted)}
+.ref-overview h2{font-size:1.23rem;margin:0 0 .8rem}
+.ref-panel,.ref-card{background:var(--surface);border:1px solid var(--line);border-radius:.65rem}
+.ref-panel{padding:1.1rem 1.25rem;margin:.85rem 0}
+.ref-versions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .9rem}
+.ref-versions h2{font-size:1rem;margin:0 .3rem 0 0}
+.ref-chips{display:flex;flex-wrap:wrap;align-items:center;list-style:none;gap:.45rem;margin:0;padding:0}
+.ref-chips li>a,.ref-chips li>span{display:inline-flex;align-items:center;gap:.32rem;min-height:2.4rem;padding:.36rem .62rem;border:1px solid var(--line);border-radius:.35rem;text-decoration:none;color:var(--body-copy);font-weight:570;font-size:.93rem}
+.ref-chips li>a:hover,.ref-chips li>a:focus-visible{border-color:var(--blue);color:var(--blue)}
+.ref-chips [aria-current=page]{border-color:var(--blue);color:var(--blue);font-weight:750;background:var(--surface-quiet)}
+.ref-chips small{font:600 .78rem system-ui;color:var(--muted)}
+.ref-overview .ref-more{border:0;padding:0;margin:0;min-width:0}
+.ref-more>summary{padding:.4rem .3rem;min-height:2.4rem;color:var(--blue);cursor:pointer;font-weight:600}
+.ref-more[open]{flex-basis:100%}.ref-more[open] .ref-chips{margin-top:.35rem}
+.ref-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin-top:1rem;border-top:1px solid var(--line);padding-top:.88rem}
+.ref-actions .ref-action{display:inline-flex;align-items:center;gap:.48rem;min-height:2.55rem;border:1px solid var(--blue);border-radius:.35rem;padding:.45rem .87rem;background:var(--surface);color:var(--blue);font:650 .96rem/1.4 system-ui;text-decoration:none}
+.ref-actions a[data-help-kind=cwl]{background:var(--blue);border-color:var(--blue);color:var(--surface)}
+.ref-actions a:hover{text-decoration:underline}
+.ref-actions button:disabled{border-color:var(--line);background:var(--surface-quiet);color:var(--muted);cursor:not-allowed}
+.ref-actions button small{font-size:.78rem;font-weight:450}
+.ref-install{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .75rem}
+.ref-overview .ref-install pre{background:var(--surface-quiet);color:var(--ink);margin:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.4rem;max-width:100%}
+.ref-install button{border:1px solid var(--line);color:var(--blue);background:var(--surface);font:600 .9rem system-ui;border-radius:.35rem;padding:.55rem .75rem;cursor:pointer}
+.ref-detail{margin-top:1.55rem}.ref-detail>p{max-width:85ch;margin:.2rem 0 .95rem;color:var(--body-copy)}
+.ref-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;align-items:stretch}
+.ref-card{padding:1rem 1.15rem;min-width:0}
+.ref-card h3{margin:0 0 .6rem;font-size:1rem;line-height:1.4;color:var(--ink)}
+.ref-facts{margin:0}
+.ref-facts>div{display:grid;grid-template-columns:minmax(5.3rem,.43fr) minmax(0,1fr);gap:.55rem;padding:.48rem 0;border-top:1px solid var(--line);align-items:baseline}
+.ref-facts dt,.ref-facts dd{margin:0;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
+.ref-facts dt{color:var(--muted);font-weight:540}
+.ref-facts code{font-size:.9em}
+.ref-checks{margin-top:.72rem}
+.ref-checks p{color:var(--muted);margin:.3rem 0}
+.ref-tablewrap{overflow-x:auto;max-width:100%}
+.ref-checks table{font-size:.92rem;border-collapse:collapse;width:100%}
+.ref-checks :is(th,td){text-align:left;padding:.48rem .5rem;border-top:1px solid var(--line);vertical-align:top}
+.ref-checks thead th{font-size:.87rem;color:var(--muted);background:var(--surface-quiet)}
+.ref-checks tbody th{font-weight:650}
+@media(max-width:720px){
+  .ref-grid{grid-template-columns:minmax(0,1fr)}.ref-versions h2{width:100%;margin:0 0 .2rem}.ref-panel,.ref-card{padding:.85rem .9rem}.ref-detail{margin-top:1.3rem}
+  .ref-checks :is(th,td){padding:.4rem .3rem;overflow-wrap:normal}.ref-checks table{font-size:.875rem}
+  .ref-actions{align-items:stretch}.ref-actions .ref-action{padding:.44rem .6rem}
+}

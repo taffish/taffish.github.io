@@ -1,0 +1,394 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "phylogeny-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/phylogeny-flow",
+  "commit": "26c89aa7c51e24cf39d728179d6805b45c6d8507",
+  "nodes": [
+    {
+      "id": "sequences",
+      "kind": "input",
+      "label": {
+        "zh": "未比对 FASTA",
+        "en": "Unaligned FASTA"
+      },
+      "detail": {
+        "zh": "从经流程整理标识的序列开始。",
+        "en": "Start with sequences whose identifiers are normalized by the Flow."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            730,
+            751
+          ]
+        }
+      ]
+    },
+    {
+      "id": "existing",
+      "kind": "input",
+      "label": {
+        "zh": "已有比对 FASTA",
+        "en": "Existing alignment"
+      },
+      "detail": {
+        "zh": "alignment 模式复制现成的比对；随后也会检查序列长度一致。",
+        "en": "Alignment mode copies the supplied alignment and also checks equal sequence lengths."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            742,
+            746
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            773,
+            777
+          ]
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "kind": "stage",
+      "label": {
+        "zh": "多序列比对",
+        "en": "Multiple alignment"
+      },
+      "detail": {
+        "zh": "从 MAFFT、MUSCLE 和 Clustal Omega 中选一种。",
+        "en": "Select one of MAFFT, MUSCLE or Clustal Omega."
+      },
+      "refs": [
+        {
+          "app": "mafft",
+          "version": "7.525-r3"
+        },
+        {
+          "app": "muscle",
+          "version": "5.3-r4"
+        },
+        {
+          "app": "clustal-omega",
+          "version": "1.2.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            747,
+            777
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "kind": "stage",
+      "label": {
+        "zh": "保留或修剪位点",
+        "en": "Keep or trim sites"
+      },
+      "detail": {
+        "zh": "选择 trimAl、ClipKIT 或 none；none 将比对复制到建树输入。",
+        "en": "Choose trimAl, ClipKIT or none. With none, the alignment is copied to the tree input."
+      },
+      "refs": [
+        {
+          "app": "trimal",
+          "version": "1.5.1-r1"
+        },
+        {
+          "app": "clipkit",
+          "version": "2.12.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            780,
+            814
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infer",
+      "kind": "stage",
+      "label": {
+        "zh": "推断系统树",
+        "en": "Infer a tree"
+      },
+      "detail": {
+        "zh": "选择 IQ-TREE 或 FastTree，读取修剪后或原样保留的比对；这不是两个连续步骤。",
+        "en": "Use IQ-TREE or FastTree with the selected alignment; these are alternatives, not sequential stages."
+      },
+      "refs": [
+        {
+          "app": "iqtree",
+          "version": "3.1.2-r1"
+        },
+        {
+          "app": "fasttree",
+          "version": "2.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            827,
+            865
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            879,
+            905
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "kind": "output",
+      "label": {
+        "zh": "Newick 树",
+        "en": "Newick tree"
+      },
+      "detail": {
+        "zh": "无论是否绘图，规范树文件均为 03_results/tree/tree.nwk。",
+        "en": "Whether or not plots are requested, the canonical tree is 03_results/tree/tree.nwk."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            863,
+            866
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            898,
+            905
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            988,
+            994
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plots",
+      "kind": "output",
+      "label": {
+        "zh": "可选树图与图集",
+        "en": "Optional tree plots and gallery"
+      },
+      "detail": {
+        "zh": "仅 --plot-tree true 调用 bioviz-tree 读取树与标签映射并生成图集；false 跳过整个绘图步骤。",
+        "en": "Only --plot-tree true runs bioviz-tree using the tree and its label map and produces the gallery. With false the entire plotting step is skipped."
+      },
+      "refs": [
+        {
+          "app": "bioconductor-bioviz",
+          "version": "3.23-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            922,
+            945
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            955,
+            963
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "from-sequences",
+      "label": {
+        "zh": "原始序列：建树并绘图",
+        "en": "Sequences: infer and plot"
+      },
+      "note": {
+        "zh": "先进行多序列比对，再推断树；--plot-tree true 增加树图。",
+        "en": "Align the sequences and infer the tree; --plot-tree true adds plots."
+      },
+      "stops": [
+        "sequences",
+        "align",
+        "trim",
+        "infer",
+        "tree",
+        "plots"
+      ]
+    },
+    {
+      "id": "from-alignment",
+      "label": {
+        "zh": "已有比对：建树并绘图",
+        "en": "Alignment: infer and plot"
+      },
+      "note": {
+        "zh": "跳过比对工具，建树后按 --plot-tree true 绘图。",
+        "en": "Skip the aligner; --plot-tree true draws the inferred tree."
+      },
+      "stops": [
+        "existing",
+        "trim",
+        "infer",
+        "tree",
+        "plots"
+      ]
+    },
+    {
+      "id": "sequences-no-plots",
+      "label": {
+        "zh": "原始序列：仅建树",
+        "en": "Sequences: tree without plots"
+      },
+      "note": {
+        "zh": "先比对并建树。--plot-tree false 保留 Newick 树，不生成树图或图集。",
+        "en": "Align and infer the tree. --plot-tree false retains the Newick tree and produces no tree plots or gallery."
+      },
+      "stops": [
+        "sequences",
+        "align",
+        "trim",
+        "infer",
+        "tree"
+      ]
+    },
+    {
+      "id": "alignment-no-plots",
+      "label": {
+        "zh": "已有比对：仅建树",
+        "en": "Alignment: tree without plots"
+      },
+      "note": {
+        "zh": "跳过比对工具；--plot-tree false 保留 Newick 树，不生成树图或图集。",
+        "en": "Skip the aligner. --plot-tree false retains the Newick tree and produces no tree plots or gallery."
+      },
+      "stops": [
+        "existing",
+        "trim",
+        "infer",
+        "tree"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "sequences",
+      "to": "align",
+      "label": {
+        "zh": "整理过标识的序列",
+        "en": "Sequences with normalized IDs"
+      },
+      "routes": [
+        "from-sequences",
+        "sequences-no-plots"
+      ]
+    },
+    {
+      "from": "align",
+      "to": "trim",
+      "label": {
+        "zh": "多序列比对",
+        "en": "Multiple alignment"
+      },
+      "routes": [
+        "from-sequences",
+        "sequences-no-plots"
+      ]
+    },
+    {
+      "from": "existing",
+      "to": "trim",
+      "label": {
+        "zh": "提供的比对",
+        "en": "Supplied alignment"
+      },
+      "routes": [
+        "from-alignment",
+        "alignment-no-plots"
+      ]
+    },
+    {
+      "from": "trim",
+      "to": "infer",
+      "label": {
+        "zh": "最终比对 FASTA",
+        "en": "Final alignment FASTA"
+      },
+      "routes": [
+        "from-sequences",
+        "from-alignment",
+        "sequences-no-plots",
+        "alignment-no-plots"
+      ]
+    },
+    {
+      "from": "infer",
+      "to": "tree",
+      "label": {
+        "zh": "推断的树",
+        "en": "Inferred tree"
+      },
+      "routes": [
+        "from-sequences",
+        "from-alignment",
+        "sequences-no-plots",
+        "alignment-no-plots"
+      ]
+    },
+    {
+      "from": "tree",
+      "to": "plots",
+      "label": {
+        "zh": "Newick 树（另需标签映射）",
+        "en": "Newick tree (with label map)"
+      },
+      "routes": [
+        "from-sequences",
+        "from-alignment"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从 FASTA 或既有比对到系统树",
+    "en": "From FASTA or an existing alignment to a tree"
+  },
+  "intro": {
+    "zh": "选择原始序列或已有比对，再选择是否需要树图。修剪方法和建树引擎各自择一。关闭绘图仍交付 Newick 树，不运行绘图工具。",
+    "en": "Start with sequences or an alignment, then decide whether to draw the tree. Choose a trimming method and a tree engine independently. Disabling plots still delivers the Newick tree without running a plot tool."
+  }
+}

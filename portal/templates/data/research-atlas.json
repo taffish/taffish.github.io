@@ -1,0 +1,2384 @@
+{
+  "schema": "hub-research-atlas/1",
+  "url_base": "{locale}/",
+  "version_directory": "../versions.json",
+  "locales": [
+    "en",
+    "zh"
+  ],
+  "scope": "App families for discovery; not proof of features in every release or a runnable workflow.",
+  "coverage": {
+    "areas": 13,
+    "modules": 76,
+    "by_area": {}
+  },
+  "areas": [
+    {
+      "id": "genomics",
+      "url": "browse/directions/genomics.html",
+      "label": {
+        "zh": "基因组与组装",
+        "en": "Genomes & assembly"
+      },
+      "intro": {
+        "zh": "从读段估算基因组、构建与检查组装，再整理注释。",
+        "en": "Estimate genome properties, build and assess assemblies, or annotate an existing genome."
+      },
+      "entry": {
+        "zh": "有原始读段可先估算规模；已有 FASTA、GFA 或 GFF，可直接从相应模块进入。",
+        "en": "Start with reads, or enter directly with a FASTA assembly, a GFA graph or GFF annotations."
+      },
+      "edges": [
+        [
+          "genome-assembly",
+          "genome-curate"
+        ],
+        [
+          "genome-assembly",
+          "genome-assess"
+        ],
+        [
+          "genome-curate",
+          "genome-assess"
+        ],
+        [
+          "genome-assembly",
+          "genome-repeats"
+        ],
+        [
+          "genome-assembly",
+          "genome-annotate"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "genome-estimate",
+          "anchor": "module-genome-estimate",
+          "label": {
+            "zh": "估算基因组特征",
+            "en": "Profile the genome"
+          },
+          "detail": {
+            "zh": "用 k-mer 频谱了解规模、杂合度与重复性；不是组装必经步骤。",
+            "en": "Explore size, heterozygosity and repeats using k-mer spectra; assembly does not require this detour."
+          },
+          "intake": null,
+          "apps": [
+            "genomescope",
+            "jellyfish",
+            "kmc",
+            "meryl",
+            "yak"
+          ]
+        },
+        {
+          "id": "genome-assembly",
+          "anchor": "module-genome-assembly",
+          "label": {
+            "zh": "组装序列",
+            "en": "Assemble reads"
+          },
+          "detail": {
+            "zh": "按测序技术与样本选择组装器；图、contig 与单倍型输出并不等同。",
+            "en": "Choose an assembler for the reads and sample. Graphs, contigs and phased assemblies are different products."
+          },
+          "intake": null,
+          "apps": [
+            "flye",
+            "hifiasm",
+            "spades",
+            "verkko"
+          ]
+        },
+        {
+          "id": "genome-curate",
+          "anchor": "module-genome-curate",
+          "label": {
+            "zh": "拼接与校正",
+            "en": "Scaffold & polish"
+          },
+          "detail": {
+            "zh": "按已有参考、长读段或 Hi-C 等证据选择校正、补洞或挂载方法。",
+            "en": "Select curation, polishing, gap filling or scaffolding for the evidence actually available."
+          },
+          "intake": null,
+          "apps": [
+            "haphic",
+            "medaka",
+            "purge-dups",
+            "quartet",
+            "racon",
+            "ragtag",
+            "tgsgapcloser",
+            "yahs"
+          ]
+        },
+        {
+          "id": "genome-assess",
+          "anchor": "module-genome-assess",
+          "label": {
+            "zh": "评估与看图",
+            "en": "Assess assemblies"
+          },
+          "detail": {
+            "zh": "检查组装图、完整性、污染、序列准确度或错接信号；这些指标不能互相替代。",
+            "en": "Inspect graphs, completeness, contamination, accuracy or possible misassemblies; the metrics answer different questions."
+          },
+          "intake": null,
+          "apps": [
+            "bandage-ng",
+            "blobtoolkit",
+            "busco",
+            "compleasm",
+            "craq",
+            "gfatools",
+            "merfin",
+            "merqury",
+            "quast",
+            "yak"
+          ]
+        },
+        {
+          "id": "genome-repeats",
+          "anchor": "module-genome-repeats",
+          "label": {
+            "zh": "重复序列",
+            "en": "Find repeats"
+          },
+          "detail": {
+            "zh": "辨认重复家族、串联重复和其他重复特征，或给序列加屏蔽标记。",
+            "en": "Identify repeat families, tandem arrays and other repetitive sequence features or mask existing assemblies."
+          },
+          "intake": null,
+          "apps": [
+            "edta",
+            "occultercut",
+            "quartet",
+            "repeatmasker",
+            "repeatmodeler",
+            "rmblast",
+            "srf",
+            "theripper",
+            "trf"
+          ]
+        },
+        {
+          "id": "genome-annotate",
+          "anchor": "module-genome-annotate",
+          "label": {
+            "zh": "基因与注释",
+            "en": "Annotate genes"
+          },
+          "detail": {
+            "zh": "预测基因、整合转录本或蛋白证据、整理 GFF/GTF，并核对注释坐标。",
+            "en": "Predict genes, integrate transcript or protein evidence, or curate annotation intervals and GFF/GTF files."
+          },
+          "intake": null,
+          "apps": [
+            "agat",
+            "augustus",
+            "bakta",
+            "barrnap",
+            "braker3",
+            "evidencemodeler",
+            "gffread",
+            "maker",
+            "miniprot",
+            "prodigal",
+            "trnascan-se"
+          ]
+        }
+      ],
+      "apps": [
+        "agat",
+        "augustus",
+        "bakta",
+        "bandage-ng",
+        "barrnap",
+        "blobtoolkit",
+        "braker3",
+        "busco",
+        "compleasm",
+        "craq",
+        "edta",
+        "evidencemodeler",
+        "flye",
+        "genomescope",
+        "gfatools",
+        "gffread",
+        "haphic",
+        "hifiasm",
+        "jellyfish",
+        "kmc",
+        "maker",
+        "medaka",
+        "merfin",
+        "merqury",
+        "meryl",
+        "miniprot",
+        "occultercut",
+        "prodigal",
+        "purge-dups",
+        "quartet",
+        "quast",
+        "racon",
+        "ragtag",
+        "repeatmasker",
+        "repeatmodeler",
+        "rmblast",
+        "spades",
+        "srf",
+        "tgsgapcloser",
+        "theripper",
+        "trf",
+        "trnascan-se",
+        "verkko",
+        "yahs",
+        "yak"
+      ]
+    },
+    {
+      "id": "transcriptomics",
+      "url": "browse/directions/transcriptomics.html",
+      "label": {
+        "zh": "转录组",
+        "en": "Transcriptomics"
+      },
+      "intro": {
+        "zh": "看清 bulk RNA-seq 的参考定量、比对计数与从头组装分支；也可单独探索转录本与剪接。",
+        "en": "Explore reference quantification, alignment and counting, or de novo assembly in bulk RNA-seq, plus transcript-specific analyses."
+      },
+      "entry": {
+        "zh": "FASTQ 可做质控或用于多条分析路线；已有坐标排序 BAM 可从计数开始，已有适配的计数矩阵和分组设计可直接做比较。",
+        "en": "Start with FASTQ for QC or analysis, enter counting with suitable sorted BAMs, or compare groups from a compatible count matrix and sample design."
+      },
+      "edges": [
+        [
+          "rna-input",
+          "rna-qc"
+        ],
+        [
+          "rna-input",
+          "rna-align"
+        ],
+        [
+          "rna-input",
+          "rna-quant"
+        ],
+        [
+          "rna-input",
+          "rna-assemble"
+        ],
+        [
+          "rna-align",
+          "rna-count"
+        ],
+        [
+          "rna-align",
+          "rna-align-qc"
+        ],
+        [
+          "rna-count",
+          "rna-de"
+        ],
+        [
+          "rna-quant",
+          "rna-de"
+        ],
+        [
+          "rna-de",
+          "rna-function"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "rna-input",
+          "anchor": "module-rna-input",
+          "label": {
+            "zh": "读段与参考",
+            "en": "Reads & references"
+          },
+          "detail": {
+            "zh": "准备样本资料、参考序列、索引或转录本到基因的映射，取决于路线。",
+            "en": "Prepare reads, sample metadata and the references or indexes required by the chosen route."
+          },
+          "intake": {
+            "zh": "样本表、FASTQ 或参考资料",
+            "en": "Sample sheet, FASTQ or reference resources"
+          },
+          "apps": [
+            "rnaseq-index-flow",
+            "rnaseq-yeast-get-data",
+            "sra-tools"
+          ]
+        },
+        {
+          "id": "rna-qc",
+          "anchor": "module-rna-qc",
+          "label": {
+            "zh": "读段质控",
+            "en": "Read QC"
+          },
+          "detail": {
+            "zh": "概览读段数量、长度及质量，或查看整批样本的报告。质控报告不是定量输入。",
+            "en": "Inspect read counts, lengths and quality across samples. A QC report is not the input to quantification."
+          },
+          "intake": {
+            "zh": "FASTQ",
+            "en": "FASTQ"
+          },
+          "apps": [
+            "fastqc",
+            "ngs-qc-flow",
+            "seqkit"
+          ]
+        },
+        {
+          "id": "rna-quant",
+          "anchor": "module-rna-quant",
+          "label": {
+            "zh": "参考转录组定量",
+            "en": "Transcript quantification"
+          },
+          "detail": {
+            "zh": "按参考转录本估计表达；下游基因级比较需匹配的汇总方式与输入，不能直接把 TPM 当计数。",
+            "en": "Estimate transcript expression against a reference. Gene-level comparisons require compatible aggregation and inputs, not raw TPM values."
+          },
+          "intake": {
+            "zh": "FASTQ 与参考转录本",
+            "en": "FASTQ and a transcript reference"
+          },
+          "apps": [
+            "kallisto",
+            "rnaseq-expression-flow",
+            "rsem",
+            "salmon"
+          ]
+        },
+        {
+          "id": "rna-align",
+          "anchor": "module-rna-align",
+          "label": {
+            "zh": "基因组比对",
+            "en": "Genome alignment"
+          },
+          "detail": {
+            "zh": "用合适的剪接比对方法将 RNA 读段定位到参考基因组，保留 BAM 和诊断信息。",
+            "en": "Map RNA reads to a reference genome with a suitable splice-aware method to obtain alignments and diagnostics."
+          },
+          "intake": {
+            "zh": "读段与基因组索引",
+            "en": "Reads and a genome index"
+          },
+          "apps": [
+            "hisat2",
+            "minimap2",
+            "rnaseq-alignment-flow",
+            "star",
+            "subread"
+          ]
+        },
+        {
+          "id": "rna-count",
+          "anchor": "module-rna-count",
+          "label": {
+            "zh": "基因计数",
+            "en": "Gene counting"
+          },
+          "detail": {
+            "zh": "将比对及兼容注释汇总成计数；单端读段和双端片段使用对应模式。",
+            "en": "Summarize alignments against compatible annotation. Count reads or fragments in the appropriate mode."
+          },
+          "intake": {
+            "zh": "BAM 与匹配注释",
+            "en": "BAM and matching annotation"
+          },
+          "apps": [
+            "rnaseq-count-flow",
+            "rnaseqc",
+            "subread"
+          ]
+        },
+        {
+          "id": "rna-align-qc",
+          "anchor": "module-rna-align-qc",
+          "label": {
+            "zh": "比对质控",
+            "en": "Alignment QC"
+          },
+          "detail": {
+            "zh": "独立查看比对、覆盖或文库特征，不把质量报告串接为计数数据。",
+            "en": "Inspect alignment, coverage and library characteristics. QC reports are not count matrices."
+          },
+          "intake": {
+            "zh": "比对结果",
+            "en": "Alignments"
+          },
+          "apps": [
+            "qualimap",
+            "rnaseq-alignment-qc-flow",
+            "rnaseqc",
+            "rseqc"
+          ]
+        },
+        {
+          "id": "rna-assemble",
+          "anchor": "module-rna-assemble",
+          "label": {
+            "zh": "从头组装与定量",
+            "en": "De novo transcripts"
+          },
+          "detail": {
+            "zh": "无合适参考时可由读段组装转录本；再以组装转录本作参考并配合读段定量。",
+            "en": "When an appropriate reference is unavailable, assemble transcripts then use them with the reads for quantification."
+          },
+          "intake": {
+            "zh": "FASTQ 或组装转录本＋读段",
+            "en": "FASTQ or assembled transcripts plus reads"
+          },
+          "apps": [
+            "rnaseq-denovo-assembly-flow",
+            "rnaseq-denovo-expression-flow",
+            "spades",
+            "trinity"
+          ]
+        },
+        {
+          "id": "rna-de",
+          "anchor": "module-rna-de",
+          "label": {
+            "zh": "组间表达比较",
+            "en": "Compare groups"
+          },
+          "detail": {
+            "zh": "以适配的计数矩阵、样本分组与对比设计比较表达；不要把单个样本的丰度作为组间结果。",
+            "en": "Compare expression using compatible counts, sample groupings and a contrast design; single-sample abundance is not a group comparison."
+          },
+          "intake": {
+            "zh": "合适的计数矩阵＋设计",
+            "en": "Compatible counts + design"
+          },
+          "apps": [
+            "bioconductor-rnaseq",
+            "rnaseq-de-flow",
+            "rnaseq-standard-flow"
+          ]
+        },
+        {
+          "id": "rna-function",
+          "anchor": "module-rna-function",
+          "label": {
+            "zh": "功能解释与报告",
+            "en": "Interpret & report"
+          },
+          "detail": {
+            "zh": "按物种和 ID 匹配背景与基因集，解读结果或汇总项目报告。",
+            "en": "Interpret results with matching gene identifiers, background and gene sets, or collect project reports."
+          },
+          "intake": {
+            "zh": "统计结果、基因集或已有报告",
+            "en": "Statistical results, gene sets or reports"
+          },
+          "apps": [
+            "enrichment-r",
+            "goatools",
+            "rnaseq-denovo-annotation-flow",
+            "rnaseq-enrichment-flow",
+            "rnaseq-report-flow"
+          ]
+        },
+        {
+          "id": "rna-isoforms",
+          "anchor": "module-rna-isoforms",
+          "label": {
+            "zh": "转录本与剪接",
+            "en": "Isoforms & splicing"
+          },
+          "detail": {
+            "zh": "按数据类型发现转录本、比较剪接或评估长读转录本，并检查编码潜力。",
+            "en": "Discover transcripts, compare splicing, assess long-read isoforms or examine coding potential as appropriate to the data."
+          },
+          "intake": {
+            "zh": "长读段、比对或转录本注释",
+            "en": "Long reads, alignments or annotations"
+          },
+          "apps": [
+            "cpc2",
+            "cufflinks",
+            "gffread",
+            "isoquant",
+            "sqanti3",
+            "stringtie",
+            "suppa",
+            "transdecoder"
+          ]
+        },
+        {
+          "id": "rna-special",
+          "anchor": "module-rna-special",
+          "label": {
+            "zh": "特定 RNA 信号",
+            "en": "Specialized RNA signals"
+          },
+          "detail": {
+            "zh": "小 RNA、基因融合与免疫受体是不同问题；从自己的目标选工具。",
+            "en": "Small RNA, gene fusion and immune-receptor analyses address separate questions."
+          },
+          "intake": {
+            "zh": "依具体任务选择数据",
+            "en": "Depends on the question"
+          },
+          "apps": [
+            "arriba",
+            "mirdeep2",
+            "trust4"
+          ]
+        }
+      ],
+      "apps": [
+        "arriba",
+        "bioconductor-rnaseq",
+        "cpc2",
+        "cufflinks",
+        "enrichment-r",
+        "fastqc",
+        "gffread",
+        "goatools",
+        "hisat2",
+        "isoquant",
+        "kallisto",
+        "minimap2",
+        "mirdeep2",
+        "ngs-qc-flow",
+        "qualimap",
+        "rnaseq-alignment-flow",
+        "rnaseq-alignment-qc-flow",
+        "rnaseq-count-flow",
+        "rnaseq-de-flow",
+        "rnaseq-denovo-annotation-flow",
+        "rnaseq-denovo-assembly-flow",
+        "rnaseq-denovo-expression-flow",
+        "rnaseq-enrichment-flow",
+        "rnaseq-expression-flow",
+        "rnaseq-index-flow",
+        "rnaseq-report-flow",
+        "rnaseq-standard-flow",
+        "rnaseq-yeast-get-data",
+        "rnaseqc",
+        "rsem",
+        "rseqc",
+        "salmon",
+        "seqkit",
+        "spades",
+        "sqanti3",
+        "sra-tools",
+        "star",
+        "stringtie",
+        "subread",
+        "suppa",
+        "transdecoder",
+        "trinity",
+        "trust4"
+      ]
+    },
+    {
+      "id": "three-d-genome",
+      "url": "browse/directions/three-d-genome.html",
+      "label": {
+        "zh": "三维基因组与 Hi-C",
+        "en": "3D genome & Hi-C"
+      },
+      "intro": {
+        "zh": "处理接触对、构建和解读矩阵，或利用 Hi-C 联系辅助组装。",
+        "en": "Process contact pairs, build and explore contact matrices, or use linkage to scaffold an assembly."
+      },
+      "entry": {
+        "zh": "已有 .pairs 可跳过前端处理；已有 .cool、.mcool 或 .hic 可直接看矩阵。辅助组装是独立用途，不要求先解读接触图。",
+        "en": "Start with aligned pairs or go directly to an existing compatible .cool, .mcool or .hic matrix. Scaffolding is a separate use, not the last step of matrix analysis."
+      },
+      "edges": [
+        [
+          "hic-pairs",
+          "hic-build"
+        ],
+        [
+          "hic-build",
+          "hic-analyze"
+        ],
+        [
+          "hic-build",
+          "hic-view"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "hic-pairs",
+          "anchor": "module-hic-pairs",
+          "label": {
+            "zh": "比对与接触对",
+            "en": "Align & prepare pairs"
+          },
+          "detail": {
+            "zh": "从 Hi-C 读段或比对准备接触对，做排序、筛选或去重；检查工具接受的输入。",
+            "en": "Prepare contact pairs from Hi-C reads or alignments, then sort, filter or deduplicate where appropriate."
+          },
+          "intake": {
+            "zh": "Hi-C 读段、比对或 pairs",
+            "en": "Hi-C reads, alignments or pairs"
+          },
+          "apps": [
+            "chromap",
+            "pairtools"
+          ]
+        },
+        {
+          "id": "hic-build",
+          "anchor": "module-hic-build",
+          "label": {
+            "zh": "构建接触矩阵",
+            "en": "Build contact matrices"
+          },
+          "detail": {
+            "zh": "由合适的接触记录生成特定格式、分辨率的矩阵；.hic 与 .cool 不能简单互换后缀。",
+            "en": "Build contact matrices at the needed resolution and format. Renaming .hic as .cool does not convert it."
+          },
+          "intake": {
+            "zh": "接触记录、染色体与分箱信息",
+            "en": "Contacts, chromosomes and bins"
+          },
+          "apps": [
+            "cooler",
+            "hicexplorer",
+            "juicer"
+          ]
+        },
+        {
+          "id": "hic-analyze",
+          "anchor": "module-hic-analyze",
+          "label": {
+            "zh": "矩阵与结构分析",
+            "en": "Analyze contact maps"
+          },
+          "detail": {
+            "zh": "查看矩阵、覆盖或其他结构特征；HOMER 的 Hi-C 辅助工具与其他工具接受的格式不同。",
+            "en": "Inspect contact matrices, coverage or structural features; HOMER Hi-C helpers and other tools accept different input formats."
+          },
+          "intake": {
+            "zh": "兼容的接触矩阵或接触数据",
+            "en": "Compatible contact matrices or contact data"
+          },
+          "apps": [
+            "cooler",
+            "cooltools",
+            "hicexplorer",
+            "homer",
+            "juicer"
+          ]
+        },
+        {
+          "id": "hic-view",
+          "anchor": "module-hic-view",
+          "label": {
+            "zh": "交互查看接触图",
+            "en": "Browse contact maps"
+          },
+          "detail": {
+            "zh": "打开兼容的接触图和基因组轨道，放大比较局部区域。可直接从既有矩阵开始。",
+            "en": "Explore compatible contact maps and genomic tracks interactively. Start here with an existing matrix."
+          },
+          "intake": {
+            "zh": "兼容矩阵或已切片轨道",
+            "en": "Compatible matrices or tiled tracks"
+          },
+          "apps": [
+            "hicexplorer",
+            "higlass",
+            "juicebox"
+          ]
+        },
+        {
+          "id": "hic-scaffold",
+          "anchor": "module-hic-scaffold",
+          "label": {
+            "zh": "Hi-C 辅助组装",
+            "en": "Hi-C scaffolding & phasing"
+          },
+          "detail": {
+            "zh": "结合原始组装或长读段和 Hi-C 联系，对 contig 挂载或辅助单倍型解析；不是从矩阵报告推导组装。",
+            "en": "Use Hi-C linkage with contigs or long reads for scaffolding or phasing; a matrix analysis report is not a scaffold input."
+          },
+          "intake": {
+            "zh": "组装或长读段＋Hi-C 联系",
+            "en": "Contigs or long reads + Hi-C linkage"
+          },
+          "apps": [
+            "haphic",
+            "hifiasm",
+            "verkko",
+            "yahs"
+          ]
+        }
+      ],
+      "apps": [
+        "chromap",
+        "cooler",
+        "cooltools",
+        "haphic",
+        "hicexplorer",
+        "hifiasm",
+        "higlass",
+        "homer",
+        "juicebox",
+        "juicer",
+        "pairtools",
+        "verkko",
+        "yahs"
+      ]
+    },
+    {
+      "id": "single-cell",
+      "url": "browse/directions/single-cell.html",
+      "label": {
+        "zh": "单细胞与单核",
+        "en": "Single cells & nuclei"
+      },
+      "intro": {
+        "zh": "从细胞条形码到表达矩阵、细胞群与标注，或切换到染色质与基因型问题。",
+        "en": "Go from cellular barcodes to count matrices, clusters and labels, or explore chromatin and genotypes."
+      },
+      "entry": {
+        "zh": "已有矩阵、AnnData 或 Seurat 对象不必重跑条形码步骤；RNA 和 ATAC 工具并非可以互换。",
+        "en": "With a matrix, AnnData or Seurat object, start downstream of barcodes. RNA and ATAC methods are not interchangeable."
+      },
+      "edges": [
+        [
+          "cell-matrix",
+          "cell-qc"
+        ],
+        [
+          "cell-matrix",
+          "cell-cluster"
+        ],
+        [
+          "cell-cluster",
+          "cell-label"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "cell-matrix",
+          "anchor": "module-cell-matrix",
+          "label": {
+            "zh": "条形码与矩阵",
+            "en": "Barcodes & matrices"
+          },
+          "detail": {
+            "zh": "整理 barcode、UMI 和读段，生成对应测定的细胞矩阵。",
+            "en": "Process barcodes, UMIs and reads into assay-appropriate cell matrices."
+          },
+          "intake": null,
+          "apps": [
+            "alevin-fry",
+            "bustools",
+            "kallisto",
+            "simpleaf",
+            "star"
+          ]
+        },
+        {
+          "id": "cell-qc",
+          "anchor": "module-cell-qc",
+          "label": {
+            "zh": "背景与双细胞",
+            "en": "Background & doublets"
+          },
+          "detail": {
+            "zh": "检查环境 RNA、双细胞或其他细胞级质量问题，各工具解决不同问题。",
+            "en": "Assess ambient RNA, doublets and cell quality; the methods address different artifacts."
+          },
+          "intake": null,
+          "apps": [
+            "cellbender",
+            "doubletdetection",
+            "scanpy",
+            "scrublet",
+            "seurat"
+          ]
+        },
+        {
+          "id": "cell-cluster",
+          "anchor": "module-cell-cluster",
+          "label": {
+            "zh": "聚类与标志基因",
+            "en": "Clusters & markers"
+          },
+          "detail": {
+            "zh": "对适配的表达矩阵进行标准化、可视化、聚类或标志基因分析。",
+            "en": "Normalize compatible matrices, inspect embeddings, cluster cells or study marker genes."
+          },
+          "intake": null,
+          "apps": [
+            "scanpy",
+            "scrnaseq-python",
+            "scrnaseq-r",
+            "seurat"
+          ]
+        },
+        {
+          "id": "cell-label",
+          "anchor": "module-cell-label",
+          "label": {
+            "zh": "细胞注释与浏览",
+            "en": "Label & browse cells"
+          },
+          "detail": {
+            "zh": "检查降维、分群与表达，或借助匹配的参考模型标注细胞类型。",
+            "en": "Inspect embeddings, clusters and expression, or annotate cell types using a suitable reference model."
+          },
+          "intake": null,
+          "apps": [
+            "celltypist",
+            "cellxgene",
+            "scanpy",
+            "seurat"
+          ]
+        },
+        {
+          "id": "cell-chromatin",
+          "anchor": "module-cell-chromatin",
+          "label": {
+            "zh": "单细胞染色质",
+            "en": "Single-cell chromatin"
+          },
+          "detail": {
+            "zh": "按 scATAC 数据选择片段预处理、可及性、基序或可视化方法。",
+            "en": "Choose fragment processing, accessibility, motif analysis or visualization for scATAC data."
+          },
+          "intake": null,
+          "apps": [
+            "alevin-fry",
+            "chromap",
+            "signac",
+            "simpleaf"
+          ]
+        },
+        {
+          "id": "cell-genotype",
+          "anchor": "module-cell-genotype",
+          "label": {
+            "zh": "基因型与免疫受体",
+            "en": "Genotypes & repertoires"
+          },
+          "detail": {
+            "zh": "从相应的单细胞测序资料检查变异位点或免疫受体，不是聚类后的必做步骤。",
+            "en": "Study genotypes or immune receptors in appropriate single-cell assays; neither is a required downstream step of clustering."
+          },
+          "intake": null,
+          "apps": [
+            "cellsnp-lite",
+            "trust4"
+          ]
+        }
+      ],
+      "apps": [
+        "alevin-fry",
+        "bustools",
+        "cellbender",
+        "cellsnp-lite",
+        "celltypist",
+        "cellxgene",
+        "chromap",
+        "doubletdetection",
+        "kallisto",
+        "scanpy",
+        "scrnaseq-python",
+        "scrnaseq-r",
+        "scrublet",
+        "seurat",
+        "signac",
+        "simpleaf",
+        "star",
+        "trust4"
+      ]
+    },
+    {
+      "id": "epigenomics",
+      "url": "browse/directions/epigenomics.html",
+      "label": {
+        "zh": "表观组与调控",
+        "en": "Epigenomics & regulation"
+      },
+      "intro": {
+        "zh": "比较开放染色质、富集信号、修饰碱基与序列基序。",
+        "en": "Study accessible chromatin, enrichment signals, modified bases and sequence motifs."
+      },
+      "entry": {
+        "zh": "先分清实验类型：ATAC、ChIP、CUT&RUN 与甲基化数据走不同路线。接触矩阵另见三维基因组。",
+        "en": "Choose by assay: ATAC, ChIP, CUT&RUN and methylation use different workflows. Contact matrices have their own 3D genome area."
+      },
+      "edges": [
+        [
+          "epi-profile",
+          "epi-peaks"
+        ],
+        [
+          "epi-profile",
+          "epi-tracks"
+        ],
+        [
+          "epi-peaks",
+          "epi-regulation"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "epi-profile",
+          "anchor": "module-epi-profile",
+          "label": {
+            "zh": "定位与质控",
+            "en": "Mapping & assay QC"
+          },
+          "detail": {
+            "zh": "按测定方式准备比对，评估 ATAC 可及性指标或 ChIP 链相关性。",
+            "en": "Map appropriate assay reads and inspect ATAC metrics or ChIP strand correlation."
+          },
+          "intake": null,
+          "apps": [
+            "ataqv",
+            "chromap",
+            "phantompeakqualtools"
+          ]
+        },
+        {
+          "id": "epi-peaks",
+          "anchor": "module-epi-peaks",
+          "label": {
+            "zh": "富集峰与重复性",
+            "en": "Peaks & reproducibility"
+          },
+          "detail": {
+            "zh": "按实验特点从比对或信号调用峰；用独立重复的排序峰检查一致性。",
+            "en": "Call peaks from assay-compatible alignments or signal and compare ranked peak sets across replicates."
+          },
+          "intake": null,
+          "apps": [
+            "genrich",
+            "idr",
+            "macs3",
+            "seacr"
+          ]
+        },
+        {
+          "id": "epi-regulation",
+          "anchor": "module-epi-regulation",
+          "label": {
+            "zh": "基序与调控",
+            "en": "Motifs & footprints"
+          },
+          "detail": {
+            "zh": "按背景、区间或偏倚校正信号开展基序搜索与足迹分析。",
+            "en": "Investigate sequence motifs and footprints with appropriate regions, background or bias-corrected signal."
+          },
+          "intake": null,
+          "apps": [
+            "homer",
+            "logomaker",
+            "meme-suite",
+            "signac",
+            "tobias",
+            "weblogo"
+          ]
+        },
+        {
+          "id": "epi-tracks",
+          "anchor": "module-epi-tracks",
+          "label": {
+            "zh": "信号与轨道",
+            "en": "Signal & tracks"
+          },
+          "detail": {
+            "zh": "计算、汇总或浏览信号轨道和选定区间内的覆盖。",
+            "en": "Summarize, convert and view signal tracks and regional coverage."
+          },
+          "intake": null,
+          "apps": [
+            "bedops",
+            "bedtools",
+            "deeptools",
+            "igv",
+            "ucsc-kent"
+          ]
+        },
+        {
+          "id": "epi-methylation",
+          "anchor": "module-epi-methylation",
+          "label": {
+            "zh": "亚硫酸盐测序",
+            "en": "Bisulfite methylation"
+          },
+          "detail": {
+            "zh": "从相匹配的比对或测序数据估算修饰，比较样本的甲基化信号。",
+            "en": "Evaluate methylation from appropriate bisulfite data, alignments and sample comparisons."
+          },
+          "intake": null,
+          "apps": [
+            "bismark",
+            "methyldackel",
+            "methylpy"
+          ]
+        },
+        {
+          "id": "epi-nanopore",
+          "anchor": "module-epi-nanopore",
+          "label": {
+            "zh": "长读段修饰",
+            "en": "Long-read modifications"
+          },
+          "detail": {
+            "zh": "按输入是原始电流还是含修饰标记的比对选择工具，不按文件扩展名互换。",
+            "en": "Distinguish raw nanopore signal from modified-base alignments before selecting a method."
+          },
+          "intake": null,
+          "apps": [
+            "dorado",
+            "f5c",
+            "modkit"
+          ]
+        }
+      ],
+      "apps": [
+        "ataqv",
+        "bedops",
+        "bedtools",
+        "bismark",
+        "chromap",
+        "deeptools",
+        "dorado",
+        "f5c",
+        "genrich",
+        "homer",
+        "idr",
+        "igv",
+        "logomaker",
+        "macs3",
+        "meme-suite",
+        "methyldackel",
+        "methylpy",
+        "modkit",
+        "phantompeakqualtools",
+        "seacr",
+        "signac",
+        "tobias",
+        "ucsc-kent",
+        "weblogo"
+      ]
+    },
+    {
+      "id": "variation",
+      "url": "browse/directions/variation.html",
+      "label": {
+        "zh": "遗传变异与群体",
+        "en": "Variants & populations"
+      },
+      "intro": {
+        "zh": "从读段证据或已有 VCF，进入变异、分型、注释或群体比较。",
+        "en": "Start from alignments or a VCF to study variants, genotypes, consequences and populations."
+      },
+      "entry": {
+        "zh": "已有 VCF 可以直接整理和注释；群体分析还需要满足相应的样本与研究设计。",
+        "en": "Existing VCFs can enter at curation or annotation. Population analysis also requires the right samples and study design."
+      },
+      "edges": [
+        [
+          "var-evidence",
+          "var-small"
+        ],
+        [
+          "var-evidence",
+          "var-structure"
+        ],
+        [
+          "var-small",
+          "var-curate"
+        ],
+        [
+          "var-structure",
+          "var-curate"
+        ],
+        [
+          "var-curate",
+          "var-pop"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "var-evidence",
+          "anchor": "module-var-evidence",
+          "label": {
+            "zh": "比对与样本检查",
+            "en": "Alignments & sample QC"
+          },
+          "detail": {
+            "zh": "定位 DNA 读段、检查比对深度、样本身份及污染迹象。",
+            "en": "Map DNA reads and check alignment depth, sample identity or contamination."
+          },
+          "intake": null,
+          "apps": [
+            "bam-qc-flow",
+            "bowtie2",
+            "bwa",
+            "bwa-mem2",
+            "minimap2",
+            "mosdepth",
+            "pandepth",
+            "picard",
+            "samblaster",
+            "samtools",
+            "somalier",
+            "verifybamid"
+          ]
+        },
+        {
+          "id": "var-small",
+          "anchor": "module-var-small",
+          "label": {
+            "zh": "小变异与分型",
+            "en": "Small variants & genotypes"
+          },
+          "detail": {
+            "zh": "由相应平台的比对推断小变异或读取位点信息。",
+            "en": "Call small variants or inspect genotype evidence using a caller suited to the platform."
+          },
+          "intake": null,
+          "apps": [
+            "bcftools",
+            "cellsnp-lite",
+            "clair3",
+            "deepvariant",
+            "freebayes",
+            "gatk",
+            "medaka",
+            "snippy"
+          ]
+        },
+        {
+          "id": "var-structure",
+          "anchor": "module-var-structure",
+          "label": {
+            "zh": "结构与拷贝数变异",
+            "en": "Structural & copy-number variants"
+          },
+          "detail": {
+            "zh": "用覆盖、比对或组装比较检测结构变异、片段复制或拷贝数变化。",
+            "en": "Use coverage, alignments or assemblies to study structural changes, segmental duplications and copy number."
+          },
+          "intake": null,
+          "apps": [
+            "biser",
+            "cnvkit",
+            "cutesv",
+            "delly",
+            "sniffles",
+            "syri",
+            "truvari"
+          ]
+        },
+        {
+          "id": "var-curate",
+          "anchor": "module-var-curate",
+          "label": {
+            "zh": "整理、定相与注释",
+            "en": "Curate, phase & annotate"
+          },
+          "detail": {
+            "zh": "整理变异记录、比较不同集合、定相或注释预测效应。",
+            "en": "Curate and compare variant calls, phase them, or annotate predicted consequences."
+          },
+          "intake": null,
+          "apps": [
+            "bcftools",
+            "gatk",
+            "merfin",
+            "snpeff",
+            "truvari",
+            "vcflib",
+            "vcftools",
+            "vep",
+            "whatshap"
+          ]
+        },
+        {
+          "id": "var-pop",
+          "anchor": "module-var-pop",
+          "label": {
+            "zh": "关联与群体统计",
+            "en": "Association & population statistics"
+          },
+          "detail": {
+            "zh": "从基因型、表型和协变量开展合适的关联分析、亲缘或群体质量检查。",
+            "en": "Analyze genotypes, phenotypes and covariates with appropriate association, relatedness and population QC methods."
+          },
+          "intake": null,
+          "apps": [
+            "plink2",
+            "regenie",
+            "somalier",
+            "vcftools"
+          ]
+        }
+      ],
+      "apps": [
+        "bam-qc-flow",
+        "bcftools",
+        "biser",
+        "bowtie2",
+        "bwa",
+        "bwa-mem2",
+        "cellsnp-lite",
+        "clair3",
+        "cnvkit",
+        "cutesv",
+        "deepvariant",
+        "delly",
+        "freebayes",
+        "gatk",
+        "medaka",
+        "merfin",
+        "minimap2",
+        "mosdepth",
+        "pandepth",
+        "picard",
+        "plink2",
+        "regenie",
+        "samblaster",
+        "samtools",
+        "sniffles",
+        "snippy",
+        "snpeff",
+        "somalier",
+        "syri",
+        "truvari",
+        "vcflib",
+        "vcftools",
+        "vep",
+        "verifybamid",
+        "whatshap"
+      ]
+    },
+    {
+      "id": "comparative",
+      "url": "browse/directions/comparative.html",
+      "label": {
+        "zh": "比较基因组与泛基因组",
+        "en": "Comparative & pangenomics"
+      },
+      "intro": {
+        "zh": "对照多个基因组、比较连锁共线性、建立和查看序列图或基因家族集合。",
+        "en": "Compare genomes, explore synteny, or build and inspect sequence graphs and gene-family pangenomes."
+      },
+      "entry": {
+        "zh": "已有组装、注释、序列图或比较结果时，选匹配的任务；序列图与基因家族泛基因组是不同模型。",
+        "en": "Choose a task for assemblies, annotations, graphs or comparison results; sequence graphs and gene-family pangenomes are different models."
+      },
+      "edges": [
+        [
+          "comp-align",
+          "comp-synteny"
+        ],
+        [
+          "comp-align",
+          "comp-graph"
+        ],
+        [
+          "comp-graph",
+          "comp-browse"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "comp-align",
+          "anchor": "module-comp-align",
+          "label": {
+            "zh": "基因组间比对",
+            "en": "Align assemblies"
+          },
+          "detail": {
+            "zh": "比较两个或多个组装，获取区段相似性及结构改变的证据。",
+            "en": "Compare assemblies for homologous regions and evidence of structural changes."
+          },
+          "intake": null,
+          "apps": [
+            "lastz",
+            "minimap2",
+            "mummer4",
+            "syri",
+            "wfmash"
+          ]
+        },
+        {
+          "id": "comp-synteny",
+          "anchor": "module-comp-synteny",
+          "label": {
+            "zh": "共线性与可视化",
+            "en": "Synteny & visualization"
+          },
+          "detail": {
+            "zh": "结合相应坐标、注释或同源基因查看共线区段、基因簇与结构差异。",
+            "en": "Explore syntenic blocks, gene clusters and rearrangements from coordinates, annotations or homology data."
+          },
+          "intake": null,
+          "apps": [
+            "circos",
+            "clinker",
+            "jcvi",
+            "mcscanx",
+            "ngenomesyn",
+            "plotsr",
+            "pygenomeviz",
+            "syri"
+          ]
+        },
+        {
+          "id": "comp-graph",
+          "anchor": "module-comp-graph",
+          "label": {
+            "zh": "建立泛基因组图",
+            "en": "Build sequence graphs"
+          },
+          "detail": {
+            "zh": "从多组装或序列与比对构建变异图。",
+            "en": "Build variation graphs from multiple assemblies or sequences and alignments."
+          },
+          "intake": null,
+          "apps": [
+            "minigraph",
+            "pggb",
+            "seqwish",
+            "vg"
+          ]
+        },
+        {
+          "id": "comp-browse",
+          "anchor": "module-comp-browse",
+          "label": {
+            "zh": "查询与浏览图",
+            "en": "Query sequence graphs"
+          },
+          "detail": {
+            "zh": "检查图节点、路径与亚图；按图格式选择操作。",
+            "en": "Explore graph nodes, paths and subgraphs using a tool for the actual format."
+          },
+          "intake": null,
+          "apps": [
+            "bandage-ng",
+            "gfatools",
+            "odgi",
+            "vg"
+          ]
+        },
+        {
+          "id": "comp-family",
+          "anchor": "module-comp-family",
+          "label": {
+            "zh": "基因家族与集合",
+            "en": "Gene-family pangenomes"
+          },
+          "detail": {
+            "zh": "比较基因组间的同源家族或基因存在／缺失，不等同于对原始读段做比对。",
+            "en": "Compare orthogroups or gene presence and absence across genomes, not raw read alignments."
+          },
+          "intake": null,
+          "apps": [
+            "orthofinder",
+            "panaroo",
+            "ppanggolin"
+          ]
+        }
+      ],
+      "apps": [
+        "bandage-ng",
+        "circos",
+        "clinker",
+        "gfatools",
+        "jcvi",
+        "lastz",
+        "mcscanx",
+        "minigraph",
+        "minimap2",
+        "mummer4",
+        "ngenomesyn",
+        "odgi",
+        "orthofinder",
+        "panaroo",
+        "pggb",
+        "plotsr",
+        "ppanggolin",
+        "pygenomeviz",
+        "seqwish",
+        "syri",
+        "vg",
+        "wfmash"
+      ]
+    },
+    {
+      "id": "microbiome",
+      "url": "browse/directions/microbiome.html",
+      "label": {
+        "zh": "微生物与宏基因组",
+        "en": "Microbiomes & metagenomics"
+      },
+      "intro": {
+        "zh": "从扩增子、群落读段、分箱或已有微生物组装切入，区分分类、丰度、质量与功能。",
+        "en": "Start from amplicons, community reads, bins or microbial assemblies to study taxonomy, abundance, quality or function."
+      },
+      "entry": {
+        "zh": "扩增子、宏基因组和单菌基因组不共用一条必跑路线；已有丰度表或基因组可直接进入对应模块。",
+        "en": "Amplicons, shotgun communities and isolate genomes do not share a mandatory workflow. Start with an abundance table or genome if you already have one."
+      },
+      "edges": [
+        [
+          "micro-assemble",
+          "micro-bin"
+        ],
+        [
+          "micro-bin",
+          "micro-bin-qc"
+        ],
+        [
+          "micro-assemble",
+          "micro-profile"
+        ],
+        [
+          "micro-bin-qc",
+          "micro-annotate"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "micro-amplicon",
+          "anchor": "module-micro-amplicon",
+          "label": {
+            "zh": "扩增子与群落",
+            "en": "Amplicons & communities"
+          },
+          "detail": {
+            "zh": "从标记序列调查 ASV、OTU 或群落多样性。",
+            "en": "Explore ASVs, OTUs and diversity in marker-gene surveys."
+          },
+          "intake": null,
+          "apps": [
+            "dada2",
+            "mothur",
+            "vsearch"
+          ]
+        },
+        {
+          "id": "micro-profile",
+          "anchor": "module-micro-profile",
+          "label": {
+            "zh": "物种与丰度",
+            "en": "Taxa & abundance"
+          },
+          "detail": {
+            "zh": "估算群落组成，比较丰度和覆盖，或查看已有分层结果；不同工具需要不同数据库或输入。",
+            "en": "Estimate community composition, compare abundance and coverage, or view hierarchical results; required data and databases vary."
+          },
+          "intake": null,
+          "apps": [
+            "bracken",
+            "coverm",
+            "kaiju",
+            "kraken2",
+            "krona",
+            "metaphlan",
+            "sourmash",
+            "sylph"
+          ]
+        },
+        {
+          "id": "micro-assemble",
+          "anchor": "module-micro-assemble",
+          "label": {
+            "zh": "组装群落读段",
+            "en": "Assemble community reads"
+          },
+          "detail": {
+            "zh": "按群落测序技术构建 contig，作为后续覆盖评估或分箱起点。",
+            "en": "Assemble contigs from appropriate community reads for later coverage assessment or binning."
+          },
+          "intake": null,
+          "apps": [
+            "flye",
+            "megahit",
+            "spades"
+          ]
+        },
+        {
+          "id": "micro-bin",
+          "anchor": "module-micro-bin",
+          "label": {
+            "zh": "分箱与覆盖",
+            "en": "Binning & coverage"
+          },
+          "detail": {
+            "zh": "根据序列、覆盖与其他证据整理候选基因组箱。",
+            "en": "Group contigs into candidate genome bins using sequence, coverage and other evidence."
+          },
+          "intake": null,
+          "apps": [
+            "coverm",
+            "das_tool",
+            "metabat2",
+            "semibin2",
+            "vamb"
+          ]
+        },
+        {
+          "id": "micro-bin-qc",
+          "anchor": "module-micro-bin-qc",
+          "label": {
+            "zh": "评价与分类基因组",
+            "en": "Assess & classify genomes"
+          },
+          "detail": {
+            "zh": "检查基因组箱质量、去冗余、比较已有基因组或赋予分类位置。",
+            "en": "Assess bin quality, dereplicate genomes, compare them or assign a taxonomic placement."
+          },
+          "intake": null,
+          "apps": [
+            "checkm2",
+            "drep",
+            "gtdbtk",
+            "quast"
+          ]
+        },
+        {
+          "id": "micro-annotate",
+          "anchor": "module-micro-annotate",
+          "label": {
+            "zh": "微生物基因与功能",
+            "en": "Microbial genes & functions"
+          },
+          "detail": {
+            "zh": "查询序列注释、基因簇或群落功能；先看所需参考资料和所收录版本的说明。",
+            "en": "Explore existing genome annotations, gene clusters or community functions; check resource requirements and exact-version documentation."
+          },
+          "intake": null,
+          "apps": [
+            "abricate",
+            "amrfinderplus",
+            "antismash",
+            "bakta",
+            "barrnap",
+            "clinker",
+            "deepbgc",
+            "eggnog-mapper",
+            "humann",
+            "kofamscan",
+            "pharokka",
+            "prodigal"
+          ]
+        },
+        {
+          "id": "micro-compare",
+          "anchor": "module-micro-compare",
+          "label": {
+            "zh": "分型与基因组比较",
+            "en": "Typing & genome comparisons"
+          },
+          "detail": {
+            "zh": "用匹配的数据比较样本基因组、已有分型和基因集合。",
+            "en": "Compare compatible isolate genomes, typing results or gene repertoires."
+          },
+          "intake": null,
+          "apps": [
+            "mlst",
+            "panaroo",
+            "ppanggolin",
+            "snippy"
+          ]
+        },
+        {
+          "id": "micro-diversity",
+          "anchor": "module-micro-diversity",
+          "label": {
+            "zh": "病毒序列与谱系",
+            "en": "Viral sequences & lineages"
+          },
+          "detail": {
+            "zh": "浏览用于分类、质量检查与参考注释的软件条目。",
+            "en": "Browse software for viral sequence classification, quality review and reference annotation."
+          },
+          "intake": null,
+          "apps": [
+            "nextclade",
+            "pharokka",
+            "virsorter2"
+          ]
+        }
+      ],
+      "apps": [
+        "abricate",
+        "amrfinderplus",
+        "antismash",
+        "bakta",
+        "barrnap",
+        "bracken",
+        "checkm2",
+        "clinker",
+        "coverm",
+        "dada2",
+        "das_tool",
+        "deepbgc",
+        "drep",
+        "eggnog-mapper",
+        "flye",
+        "gtdbtk",
+        "humann",
+        "kaiju",
+        "kofamscan",
+        "kraken2",
+        "krona",
+        "megahit",
+        "metabat2",
+        "metaphlan",
+        "mlst",
+        "mothur",
+        "nextclade",
+        "panaroo",
+        "pharokka",
+        "ppanggolin",
+        "prodigal",
+        "quast",
+        "semibin2",
+        "snippy",
+        "sourmash",
+        "spades",
+        "sylph",
+        "vamb",
+        "virsorter2",
+        "vsearch"
+      ]
+    },
+    {
+      "id": "evolution",
+      "url": "browse/directions/evolution.html",
+      "label": {
+        "zh": "进化与系统发育",
+        "en": "Evolution & phylogenetics"
+      },
+      "intro": {
+        "zh": "找到可比较的序列、检查多序列比对，再推断或解读系统树。",
+        "en": "Find comparable sequences, inspect multiple alignments, then infer or interpret trees."
+      },
+      "entry": {
+        "zh": "从同源序列、已有多序列比对或已推断的树进入；这三种输入不可混用。",
+        "en": "Begin with homologous sequences, an existing alignment or an inferred tree; they are different input types."
+      },
+      "edges": [
+        [
+          "evo-homology",
+          "evo-align"
+        ],
+        [
+          "evo-align",
+          "evo-trim"
+        ],
+        [
+          "evo-align",
+          "evo-tree"
+        ],
+        [
+          "evo-trim",
+          "evo-tree"
+        ],
+        [
+          "evo-tree",
+          "evo-interpret"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "evo-homology",
+          "anchor": "module-evo-homology",
+          "label": {
+            "zh": "同源与直系同源",
+            "en": "Homology & orthology"
+          },
+          "detail": {
+            "zh": "检索相似序列或推断直系同源基因；命中相似序列并不自动证明为直系同源。",
+            "en": "Search for homologs or infer orthogroups; sequence similarity alone does not establish orthology."
+          },
+          "intake": null,
+          "apps": [
+            "blast",
+            "blast-flow",
+            "diamond",
+            "hmmer",
+            "mmseqs2",
+            "orthofinder"
+          ]
+        },
+        {
+          "id": "evo-align",
+          "anchor": "module-evo-align",
+          "label": {
+            "zh": "多序列比对",
+            "en": "Multiple alignment"
+          },
+          "detail": {
+            "zh": "对可比较的 DNA、RNA 或蛋白序列生成多序列比对。",
+            "en": "Align comparable DNA, RNA or protein sequences."
+          },
+          "intake": null,
+          "apps": [
+            "clustal-omega",
+            "mafft",
+            "muscle"
+          ]
+        },
+        {
+          "id": "evo-trim",
+          "anchor": "module-evo-trim",
+          "label": {
+            "zh": "检查与修剪比对",
+            "en": "Inspect & trim"
+          },
+          "detail": {
+            "zh": "检查比对或按合适准则修剪列；修剪并不是推树的必经步骤。",
+            "en": "Inspect alignments or trim columns under an appropriate criterion; trimming is optional."
+          },
+          "intake": null,
+          "apps": [
+            "clipkit",
+            "trimal"
+          ]
+        },
+        {
+          "id": "evo-tree",
+          "anchor": "module-evo-tree",
+          "label": {
+            "zh": "推断与比较树",
+            "en": "Infer & compare trees"
+          },
+          "detail": {
+            "zh": "从适配的比对推断树，或从现有树比较拓扑与分裂。",
+            "en": "Infer trees from compatible alignments or compare the topology and splits of existing trees."
+          },
+          "intake": null,
+          "apps": [
+            "beast2",
+            "fasttree",
+            "iqtree",
+            "phylogeny-flow"
+          ]
+        },
+        {
+          "id": "evo-interpret",
+          "anchor": "module-evo-interpret",
+          "label": {
+            "zh": "进化模型与作图",
+            "en": "Evolutionary models & plots"
+          },
+          "detail": {
+            "zh": "根据问题选择分子进化建模、序列比较或绘制现有树。",
+            "en": "Choose molecular evolution modeling, sequence comparison or plotting for the actual question."
+          },
+          "intake": null,
+          "apps": [
+            "beast2",
+            "bioconductor-bioviz",
+            "hyphy"
+          ]
+        }
+      ],
+      "apps": [
+        "beast2",
+        "bioconductor-bioviz",
+        "blast",
+        "blast-flow",
+        "clipkit",
+        "clustal-omega",
+        "diamond",
+        "fasttree",
+        "hmmer",
+        "hyphy",
+        "iqtree",
+        "mafft",
+        "mmseqs2",
+        "muscle",
+        "orthofinder",
+        "phylogeny-flow",
+        "trimal"
+      ]
+    },
+    {
+      "id": "proteins",
+      "url": "browse/directions/proteins.html",
+      "label": {
+        "zh": "蛋白质与分子结构",
+        "en": "Proteins & molecular structures"
+      },
+      "intro": {
+        "zh": "从序列注释、结构坐标或分子模型出发，定位蛋白与核酸的结构分析工具。",
+        "en": "Find protein and nucleic-acid tools using sequences, structural coordinates or molecular models."
+      },
+      "entry": {
+        "zh": "有序列时可做家族或结构预测；已有 PDB/mmCIF 等坐标可直接浏览、比较或分析。",
+        "en": "Start with sequence for family assignment or prediction, or open existing compatible coordinates for inspection and comparison."
+      },
+      "edges": [
+        [
+          "protein-model",
+          "protein-coordinates"
+        ],
+        [
+          "protein-coordinates",
+          "protein-interactions"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "protein-family",
+          "anchor": "module-protein-family",
+          "label": {
+            "zh": "家族与功能注释",
+            "en": "Families & functional annotation"
+          },
+          "detail": {
+            "zh": "根据已有家族模型或序列相似性查找保守结构域、功能或拓扑线索。",
+            "en": "Investigate conserved domains, annotation and topology using family models and sequence evidence."
+          },
+          "intake": null,
+          "apps": [
+            "cdhit",
+            "diamond",
+            "effectorp",
+            "eggnog-mapper",
+            "hmmer",
+            "interproscan",
+            "kofamscan",
+            "mmseqs2",
+            "pfam-scan",
+            "tmbed",
+            "uniprot-idmapping"
+          ]
+        },
+        {
+          "id": "protein-model",
+          "anchor": "module-protein-model",
+          "label": {
+            "zh": "预测分子结构",
+            "en": "Predict structures"
+          },
+          "detail": {
+            "zh": "从适配的序列或复合物描述生成结构预测；模型不是实验测得的坐标。",
+            "en": "Predict structures from compatible sequences or complex descriptions; predictions are not experimentally measured coordinates."
+          },
+          "intake": null,
+          "apps": [
+            "boltz",
+            "esm-fold",
+            "protenix"
+          ]
+        },
+        {
+          "id": "protein-coordinates",
+          "anchor": "module-protein-coordinates",
+          "label": {
+            "zh": "查看与转换坐标",
+            "en": "Inspect coordinates"
+          },
+          "detail": {
+            "zh": "读取分子结构、转换表示、查看三维模型或检查不同已有结构。",
+            "en": "Read macromolecular coordinates, convert representations, view models or compare existing structures."
+          },
+          "intake": null,
+          "apps": [
+            "dssp",
+            "foldseek",
+            "freesasa",
+            "gemmi",
+            "pymol"
+          ]
+        },
+        {
+          "id": "protein-interactions",
+          "anchor": "module-protein-interactions",
+          "label": {
+            "zh": "口袋与相互作用",
+            "en": "Pockets & interactions"
+          },
+          "detail": {
+            "zh": "研究给定结构中的口袋、表面积或分子间接触和已有复合物。",
+            "en": "Explore pockets, exposed surface or intermolecular contacts in a supplied structure or complex."
+          },
+          "intake": null,
+          "apps": [
+            "fpocket",
+            "freesasa",
+            "p2rank",
+            "pdbe-arpeggio",
+            "plip"
+          ]
+        },
+        {
+          "id": "protein-sim",
+          "anchor": "module-protein-sim",
+          "label": {
+            "zh": "分子对接与模拟",
+            "en": "Docking & simulation"
+          },
+          "detail": {
+            "zh": "在相应体系和参数约束下研究分子构象；不把计算打分等同于亲和力实测。",
+            "en": "Study conformations within a model's assumptions. A computational score is not a measured affinity."
+          },
+          "intake": null,
+          "apps": [
+            "autodock-vina",
+            "gromacs",
+            "lightdock"
+          ]
+        },
+        {
+          "id": "nucleic-structure",
+          "anchor": "module-nucleic-structure",
+          "label": {
+            "zh": "核酸结构",
+            "en": "Nucleic acid structures"
+          },
+          "detail": {
+            "zh": "查看二级结构、精修坐标或探索粗粒化模型，依输入类型选择。",
+            "en": "Explore secondary structure, refine coordinates or study coarse-grained models according to input type."
+          },
+          "intake": null,
+          "apps": [
+            "oxdna",
+            "pqsfinder",
+            "qrnas",
+            "rnastructure"
+          ]
+        }
+      ],
+      "apps": [
+        "autodock-vina",
+        "boltz",
+        "cdhit",
+        "diamond",
+        "dssp",
+        "effectorp",
+        "eggnog-mapper",
+        "esm-fold",
+        "foldseek",
+        "fpocket",
+        "freesasa",
+        "gemmi",
+        "gromacs",
+        "hmmer",
+        "interproscan",
+        "kofamscan",
+        "lightdock",
+        "mmseqs2",
+        "oxdna",
+        "p2rank",
+        "pdbe-arpeggio",
+        "pfam-scan",
+        "plip",
+        "pqsfinder",
+        "protenix",
+        "pymol",
+        "qrnas",
+        "rnastructure",
+        "tmbed",
+        "uniprot-idmapping"
+      ]
+    },
+    {
+      "id": "mass-spectrometry",
+      "url": "browse/directions/mass-spectrometry.html",
+      "label": {
+        "zh": "质谱组学与分子化学",
+        "en": "Mass spectrometry & cheminformatics"
+      },
+      "intro": {
+        "zh": "按质谱输入、分子结构或已有特征表选择工作模块。",
+        "en": "Choose by mass-spectrometry data, chemical structures or existing feature results."
+      },
+      "entry": {
+        "zh": "蛋白质组检索、代谢物／脂质特征处理和化合物信息是并列入口，不是一条固定分析路线。",
+        "en": "Proteome search, metabolite or lipid feature analysis and cheminformatics are alternative entry points, not steps in one pipeline."
+      },
+      "edges": [],
+      "modules": [
+        {
+          "id": "ms-proteome",
+          "anchor": "module-ms-proteome",
+          "label": {
+            "zh": "蛋白质组质谱",
+            "en": "Proteomics spectra"
+          },
+          "detail": {
+            "zh": "按格式与实验设计选择谱图检索、肽段识别、定量或查看已有结果的工具。",
+            "en": "Work with spectrum searches, peptide identification, quantification or existing results as suited to the experiment."
+          },
+          "intake": null,
+          "apps": [
+            "openms",
+            "sage"
+          ]
+        },
+        {
+          "id": "ms-metabolites",
+          "anchor": "module-ms-metabolites",
+          "label": {
+            "zh": "代谢物与脂质",
+            "en": "Metabolites & lipids"
+          },
+          "detail": {
+            "zh": "浏览质谱峰、处理特征或解读已有注释。",
+            "en": "Explore spectral peaks, process features or inspect existing annotations."
+          },
+          "intake": null,
+          "apps": [
+            "msdial",
+            "openms"
+          ]
+        },
+        {
+          "id": "chem-structures",
+          "anchor": "module-chem-structures",
+          "label": {
+            "zh": "化合物结构与格式",
+            "en": "Chemical structures & formats"
+          },
+          "detail": {
+            "zh": "整理或转换结构表示、计算化学描述符与指纹，不等同于鉴定未知谱图。",
+            "en": "Curate or convert chemical structures and compute descriptors or fingerprints, rather than identifying unknown spectra."
+          },
+          "intake": null,
+          "apps": [
+            "openbabel",
+            "rdkit"
+          ]
+        }
+      ],
+      "apps": [
+        "msdial",
+        "openbabel",
+        "openms",
+        "rdkit",
+        "sage"
+      ]
+    },
+    {
+      "id": "spatial-imaging",
+      "url": "browse/directions/spatial-imaging.html",
+      "label": {
+        "zh": "空间组学与生物成像",
+        "en": "Spatial omics & bioimaging"
+      },
+      "intro": {
+        "zh": "处理显微图像、组织区域、空间表达与关联统计。",
+        "en": "Work with microscopy images, tissue regions, spatial expression and spatial statistics."
+      },
+      "entry": {
+        "zh": "从图像、分割标签或已经配准的数据进入；仅有空间表达数据时不要求先做图像分割。",
+        "en": "Start with images, segmentation labels or registered spatial data. A spatial expression dataset need not pass through image segmentation first."
+      },
+      "edges": [
+        [
+          "spatial-layers",
+          "spatial-analysis"
+        ]
+      ],
+      "modules": [
+        {
+          "id": "image-segment",
+          "anchor": "module-image-segment",
+          "label": {
+            "zh": "图像分割与标注",
+            "en": "Segment & annotate images"
+          },
+          "detail": {
+            "zh": "从已有显微图像识别细胞、组织或感兴趣区域。",
+            "en": "Delineate cells, tissue or regions of interest in existing microscopy images."
+          },
+          "intake": null,
+          "apps": [
+            "cellpose",
+            "ilastik",
+            "qupath"
+          ]
+        },
+        {
+          "id": "spatial-layers",
+          "anchor": "module-spatial-layers",
+          "label": {
+            "zh": "组织空间数据",
+            "en": "Organize spatial layers"
+          },
+          "detail": {
+            "zh": "查看图像、形状、点和表的空间关系，或载入已有空间多模态数据。",
+            "en": "Explore spatial relationships among images, shapes, points and tables, or begin with an existing multimodal dataset."
+          },
+          "intake": null,
+          "apps": [
+            "spatialdata"
+          ]
+        },
+        {
+          "id": "spatial-analysis",
+          "anchor": "module-spatial-analysis",
+          "label": {
+            "zh": "空间关系与统计",
+            "en": "Spatial relationships"
+          },
+          "detail": {
+            "zh": "研究空间测量中的邻域、表达关系或组织切片中的图像特征。",
+            "en": "Study spatial neighborhoods, expression relationships or tissue image features."
+          },
+          "intake": null,
+          "apps": [
+            "seurat",
+            "squidpy"
+          ]
+        }
+      ],
+      "apps": [
+        "cellpose",
+        "ilastik",
+        "qupath",
+        "seurat",
+        "spatialdata",
+        "squidpy"
+      ]
+    },
+    {
+      "id": "general",
+      "url": "browse/directions/general.html",
+      "label": {
+        "zh": "通用数据与质控",
+        "en": "General data & QC"
+      },
+      "intro": {
+        "zh": "跨领域的数据获取、读段质控、文件处理、格式转换与结果展示。",
+        "en": "Shared tasks for data access, sequencing QC, file handling, format conversion and reporting."
+      },
+      "entry": {
+        "zh": "这不是“其他”分类。请选择具体工作：取数据、检查 FASTQ、看 BAM 或整理文件与图表。",
+        "en": "These are specific cross-domain tasks, not a miscellaneous bin. Enter by data access, FASTQ QC, alignment review or file and report handling."
+      },
+      "edges": [],
+      "modules": [
+        {
+          "id": "general-access",
+          "anchor": "module-general-access",
+          "label": {
+            "zh": "检索与获取数据",
+            "en": "Find & obtain data"
+          },
+          "detail": {
+            "zh": "按已有公开标识、参考数据库或归档位置查找序列与元数据。",
+            "en": "Find sequences and metadata by accession, reference database or archival record."
+          },
+          "intake": null,
+          "apps": [
+            "gget",
+            "ncbi-datasets",
+            "sra-tools",
+            "uniprot-idmapping"
+          ]
+        },
+        {
+          "id": "general-read-qc",
+          "anchor": "module-general-read-qc",
+          "label": {
+            "zh": "读段概览与清洗",
+            "en": "Read QC & cleaning"
+          },
+          "detail": {
+            "zh": "确认是要查看原始读段、去接头／筛选还是汇总多样本，而不是把它们当作一件事。",
+            "en": "Distinguish checking raw reads from trimming or filtering them and from aggregating sample reports."
+          },
+          "intake": null,
+          "apps": [
+            "cutadapt",
+            "fastp",
+            "fastqc",
+            "filtlong",
+            "nanoplot",
+            "ngs-qc-flow",
+            "porechop",
+            "seqkit",
+            "seqtk",
+            "soapnuke",
+            "trimgalore"
+          ]
+        },
+        {
+          "id": "general-long",
+          "anchor": "module-general-long",
+          "label": {
+            "zh": "原始信号与长读段",
+            "en": "Signal & long reads"
+          },
+          "detail": {
+            "zh": "从相应平台的原始信号或长读段开始，选择碱基识别、信号检查或读段统计。",
+            "en": "Start from supported raw signal or long reads for basecalling, signal inspection or read statistics."
+          },
+          "intake": null,
+          "apps": [
+            "dorado",
+            "f5c",
+            "filtlong",
+            "nanoplot",
+            "porechop"
+          ]
+        },
+        {
+          "id": "general-files",
+          "anchor": "module-general-files",
+          "label": {
+            "zh": "序列与表格",
+            "en": "Sequences & tables"
+          },
+          "detail": {
+            "zh": "检查表头、转换 FASTA/Q、筛选记录或处理常见文本。",
+            "en": "Inspect table headers, convert FASTA/Q, filter records and process tabular text."
+          },
+          "intake": null,
+          "apps": [
+            "bioawk",
+            "csvtk",
+            "seqkit",
+            "seqtk"
+          ]
+        },
+        {
+          "id": "general-align",
+          "anchor": "module-general-align",
+          "label": {
+            "zh": "比对与区间文件",
+            "en": "Alignments & intervals"
+          },
+          "detail": {
+            "zh": "操作、检查或转换 BAM、CRAM、BED 和相关数据；计算覆盖或浏览轨道。",
+            "en": "Inspect, manipulate or convert alignments and intervals; compute coverage or browse tracks."
+          },
+          "intake": null,
+          "apps": [
+            "bam-qc-flow",
+            "bamtools",
+            "bedops",
+            "bedtools",
+            "igv",
+            "mosdepth",
+            "pandepth",
+            "picard",
+            "qualimap",
+            "samtools",
+            "ucsc-kent"
+          ]
+        },
+        {
+          "id": "general-search",
+          "anchor": "module-general-search",
+          "label": {
+            "zh": "比对与序列检索",
+            "en": "Align & search sequences"
+          },
+          "detail": {
+            "zh": "按序列间比对、聚类或数据库检索的问题选择算法，而非按工具名字选择。",
+            "en": "Choose alignment, clustering or database search according to the question."
+          },
+          "intake": null,
+          "apps": [
+            "blast",
+            "blast-flow",
+            "cdhit",
+            "clustal-omega",
+            "diamond",
+            "hmmer",
+            "mafft",
+            "mmseqs2",
+            "muscle",
+            "vsearch"
+          ]
+        },
+        {
+          "id": "general-report",
+          "anchor": "module-general-report",
+          "label": {
+            "zh": "可视化与报告",
+            "en": "Visualize & report"
+          },
+          "detail": {
+            "zh": "从已有分析结果绘制网络、树、基序或项目报告；报告不是上游数据。",
+            "en": "Render existing results as networks, trees, motifs or project reports. Reports do not replace their underlying data."
+          },
+          "intake": null,
+          "apps": [
+            "bioconductor-bioviz",
+            "circos",
+            "cytoscape",
+            "krona",
+            "logomaker",
+            "multiqc",
+            "taffish-report-render",
+            "weblogo"
+          ]
+        }
+      ],
+      "apps": [
+        "bam-qc-flow",
+        "bamtools",
+        "bedops",
+        "bedtools",
+        "bioawk",
+        "bioconductor-bioviz",
+        "blast",
+        "blast-flow",
+        "cdhit",
+        "circos",
+        "clustal-omega",
+        "csvtk",
+        "cutadapt",
+        "cytoscape",
+        "diamond",
+        "dorado",
+        "f5c",
+        "fastp",
+        "fastqc",
+        "filtlong",
+        "gget",
+        "hmmer",
+        "igv",
+        "krona",
+        "logomaker",
+        "mafft",
+        "mmseqs2",
+        "mosdepth",
+        "multiqc",
+        "muscle",
+        "nanoplot",
+        "ncbi-datasets",
+        "ngs-qc-flow",
+        "pandepth",
+        "picard",
+        "porechop",
+        "qualimap",
+        "samtools",
+        "seqkit",
+        "seqtk",
+        "soapnuke",
+        "sra-tools",
+        "taffish-report-render",
+        "trimgalore",
+        "ucsc-kent",
+        "uniprot-idmapping",
+        "vsearch",
+        "weblogo"
+      ]
+    }
+  ]
+}

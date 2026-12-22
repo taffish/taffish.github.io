@@ -1,0 +1,22 @@
+.flow-examples {
+  display:flex; flex-wrap:wrap; gap:.5rem .95rem; align-items:center;
+  margin:.8rem 0 .1rem; font:600 .94rem/1.4 system-ui,sans-serif;
+}
+.flow-examples a[data-example-report] {
+  display:inline-flex; align-items:center; gap:.4em; min-height:2.45rem;
+  border-radius:.48rem; text-decoration:none; color:var(--blue);
+  overflow-wrap:anywhere;
+}
+.flow-examples a[data-example-report="main"] {
+  padding:.46rem .82rem; color:var(--on-action); background:var(--blue);
+}
+.flow-examples a[data-example-report]:hover {text-decoration:underline;text-underline-offset:.18em}
+.flow-examples a[data-example-report]:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+.flow-examples a[data-example-report] small {font-size:.82em;color:inherit;font-weight:500;white-space:nowrap}
+.flow-examples .flow-example-info {font-weight:450;font-size:.87rem;color:var(--muted)}
+.flow-examples .flow-example-info code {font-size:inherit;background:none;padding:0;color:inherit}
+.ref-overview .flow-examples {margin:1rem 0}
+@media (max-width: 32rem) {
+  .flow-examples a[data-example-report] {min-height:2.75rem}
+  .flow-examples {column-gap:.75rem}
+}

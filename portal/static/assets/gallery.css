@@ -1,0 +1,5 @@
+.tour-gallery{border-block:1px solid var(--line);padding:1.2rem 0 1.5rem;margin:1rem 0 1.4rem}
+.tour-gallery h2{font-size:1.5rem;margin:0}.tour-gallery p{color:var(--muted);margin:.4rem 0 1rem}
+.tour-gallery ul{list-style:none;padding:0;display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr))}
+.tour-gallery li{padding:1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);min-width:0}
+.tour-gallery a{font-size:1.1rem;font-weight:650}.tour-gallery small{display:block;margin:.4rem 0 0;color:var(--muted);overflow-wrap:anywhere}

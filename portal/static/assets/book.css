@@ -1,0 +1,193 @@
+/* A single left-to-right scan on wide screens; a labeled stack on phones. */
+.qi-head,
+#parameters .parameter-entry > summary .fg-field-heading,
+.rd #ref-results .fg-word .rd-fields li:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0, 1.15fr) minmax(8.25rem, .48fr) minmax(0, 1.8fr);
+  align-items:baseline;
+  gap:.2rem 1.25rem;
+  margin:0;
+  padding:.86rem 2.55rem .86rem .85rem;
+  font:400 1rem/1.5 system-ui,sans-serif;
+  letter-spacing:normal;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.qi-head {
+  border-block:1px solid var(--line);
+  color:var(--muted);
+  background:var(--surface-quiet);
+  margin-top:.85rem;
+  padding-block:.55rem;
+  font-size:.89rem;
+  font-weight:600;
+}
+.rd #ref-results .fg-word .rd-fields {display:block;margin:0}
+#parameters .parameter-entry {padding:0;margin:0}
+#parameters .parameter-entry > summary {position:relative;list-style:none}
+#parameters .parameter-entry > summary::-webkit-details-marker {display:none}
+#parameters .parameter-entry > summary::after {
+  content:"";width:.48rem;height:.48rem;
+  position:absolute;top:1.3rem;right:1rem;
+  border-inline-end:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+  transform:rotate(45deg);
+}
+#parameters .parameter-entry[open] > summary::after {transform:rotate(225deg);top:1.55rem}
+#parameters .parameter-entry > summary:hover,
+#parameters .parameter-entry[open] > summary,
+.rd #ref-results .rd-fields li:hover {background:var(--surface)}
+#parameters .parameter-entry > summary span,
+.rd #ref-results .rd-fields li span {margin:0}
+#parameters .qi-name a,
+.rd #ref-results .rd-fields .qi-name a {padding:0;text-decoration:none;color:var(--blue)}
+#parameters .qi-name a:hover,.rd #ref-results .rd-fields .qi-name a:hover {text-decoration:underline}
+#parameters .qi-name a code,.rd #ref-results .rd-fields .qi-name a code {
+  color:var(--blue);font-size:1rem;letter-spacing:normal;
+}
+#parameters .qi-name .fg-field-label,
+.rd #ref-results .rd-fields .qi-name p {margin:.15rem 0 0;color:var(--body-copy);font-size:1rem}
+#parameters .qi-type,.rd #ref-results .rd-fields .qi-type {
+  color:var(--ink);font-size:.94rem;font-weight:550;
+}
+#parameters .qi-omit,.rd #ref-results .rd-fields .qi-omit {
+  color:var(--body-copy);font-size:1rem;line-height:1.55;
+}
+#parameters .parameter-entry > p {color:var(--muted);margin:.65rem .85rem}
+#parameters .parameter-entry > .term-prose {margin:1rem .85rem}
+#parameters .qi-doc {
+  max-width:59rem;display:grid;grid-template-columns:7rem minmax(0,1fr);
+  gap:.75rem 1.25rem;margin:1rem .85rem 1.4rem;
+  line-height:1.65;
+}
+#parameters .qi-doc dt {font-weight:620;color:var(--ink)}
+#parameters .qi-doc dd {margin:0;white-space:pre-line;color:var(--body-copy)}
+.book[data-view="parameter"] #parameters > .qi-head,
+.book[data-view="parameter"] #parameters > h2,
+.book[data-view="parameter"] #parameters .is-current > summary {display:none}
+.book[data-view="parameter"] #parameters .is-current {border:none}
+.book[data-view="parameter"] #parameters .is-current > p,
+.book[data-view="parameter"] #parameters .is-current > .term-prose,
+.book[data-view="parameter"] #parameters .is-current .qi-doc {margin-inline:0}
+.book[data-view="parameter"] #parameters .is-current .qi-doc {margin-block:1.5rem;gap:1.15rem 1.5rem}
+@media(max-width:48rem) {
+  .qi-head {display:none}
+  #parameters .parameter-entry > summary .fg-field-heading,
+  .rd #ref-results .fg-word .rd-fields li:not([hidden]) {
+    grid-template-columns:minmax(0,1fr) auto;
+    padding-inline:.18rem 1.7rem;
+    gap:.4rem .85rem;
+  }
+  #parameters .parameter-entry > summary::after {right:.35rem}
+  #parameters .qi-omit,.rd #ref-results .rd-fields .qi-omit {grid-column:1/-1}
+  .qi-omit::before {content:"If omitted: ";font-weight:550;color:var(--muted)}
+  html[lang^=zh] .qi-omit::before {content:"省略时："}
+  #parameters .qi-type,.rd #ref-results .rd-fields .qi-type {max-width:8rem;font-size:.9rem}
+  #parameters .qi-doc,.book[data-view="parameter"] #parameters .is-current .qi-doc {
+    grid-template-columns:minmax(0,1fr);gap:.25rem;margin-inline:.18rem;
+  }
+  #parameters .qi-doc dd + dt {margin-top:.65rem}
+  #parameters .parameter-entry > p {margin-inline:.18rem}
+}
+
+/* Keep the official typeface, surfaces and theme. Give display text room. */
+.disc-hero #hub-name {letter-spacing:-.008em;font-weight:680;word-spacing:.015em;line-height:1.12;font-size:clamp(2.45rem,7.55vw,6.2rem)}
+.term-doc :is(.term-title,.rd-heading) h1 {letter-spacing:-.012em;font-weight:680}
+.rd .rd-toolbar [data-ref-clear] {flex:none;white-space:nowrap}
+.rd .rd-toolbar [data-manual-query] {flex:1;min-width:0}
+.qi-default {display:block;margin:.25rem 0 0;line-height:1.4}
+.qi-default code {color:var(--body-copy)}
+.book[data-view] .term-title>p {display:none}
+.book[data-view] .term-title h1:focus {outline:none}
+.book[data-view] .scenario-body>p a {display:inline-block}
+.book[data-view] .example-command {line-height:1.6}
+.book[data-view] .term-trail a {text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.book[data-view] .term-trail a:hover {text-decoration-color:currentColor}
+.book[data-view="build"] #hub-form #hf-command {field-sizing:content;max-height:42dvh;width:100%;min-width:0}
+.book[data-view="build"] .hf-terminal:focus {outline:none}
+.book .term-title h1 {min-width:0}
+.book-tabs,.book-nav,.book-tools {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .85rem}
+.book-nav {justify-content:space-between;border-top:1px solid var(--line);padding-top:.85rem;margin-top:1rem}
+.term-doc .book-tabs a {font-weight:590;letter-spacing:normal;line-height:1.4;font-size:.97rem;color:var(--body-copy);padding:.68rem .42rem;text-decoration:none;white-space:nowrap}
+.term-doc .book-tabs a[aria-current] {color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
+.term-doc .book-tabs a:hover,.term-doc a.book-action:hover {color:var(--blue);text-decoration:underline;text-underline-offset:.24em}
+.book>.book-tabs {border-bottom:1px solid var(--line);margin-bottom:1.65rem}
+.book .term-trail {margin-bottom:.35rem}
+.book .term-title {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1.2rem;align-items:center;margin:1.5rem 0 1rem}
+.book .term-title>p {grid-column:1/-1;font-size:.97rem}
+.book .term-title h1,.book .term-title h1 code {font-size:clamp(1.7rem,3.5vw,2.35rem);font-weight:650;line-height:1.28;margin:.1rem 0;letter-spacing:-.015em;color:var(--ink)}
+.book .term-title h1 .field-meaning {font:500 1.04rem/1.5 system-ui,sans-serif;display:block;margin-top:.3rem;color:var(--body-copy);letter-spacing:0}
+.book .term-title .book-tools {gap:.55rem 1rem}
+.book-tools a,.rd .book-action,.book .book-action {font-size:.93rem;font-weight:570;text-decoration:none;color:var(--blue)}
+.book-tools a:hover {text-decoration:underline}
+.book-tools .book-cta {background:var(--blue);color:#fff;line-height:1.35;border-radius:.48rem;padding:.75rem 1.12rem}
+.book-tools .book-cta:hover {filter:brightness(.93);text-decoration:none}
+.book[data-view="parameter"] .term-title .book-tools {grid-column:1/-1;margin:.5rem 0}
+.book-index {margin:.5rem 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.book-index li,.rd .rd-tasks li:not([hidden]) {padding:.65rem .2rem;display:flex;align-items:center;justify-content:space-between;gap:.35rem 1rem;border-bottom:1px solid var(--line)}
+.rd .rd-tasks {gap:0 2.35rem}
+.rd .rd-tasks li:not([hidden]) {padding:.15rem 0}
+.book-index li a:first-child,.rd .rd-tasks li a:first-child {font-size:1rem;font-weight:570;line-height:1.5;text-decoration:none;flex:1;min-width:0}
+.book-index li a:first-child:hover,.rd .rd-tasks li a:first-child:hover {text-decoration:underline}
+.term-doc .book-action {white-space:nowrap;color:var(--muted);font-size:.9rem}
+.book-intro {padding:.85rem 1rem;background:var(--surface-quiet);border-radius:.38rem}
+.rd[data-reference="builder"] .rd-tasks a:first-child::after {content:" →"}
+.book[data-view] :is(.scenario:not(.is-current)),
+.book[data-view]:not([data-view="build"]) #try,
+.book[data-view]:not([data-view="command"]) > :is(aside,details:not(#try),p:not(.term-meta)),
+.book[data-view]:not([data-view="command"]) #usages > :is(h2,.book-index),
+.book[data-view]:is([data-view="usage"],[data-view="build"],[data-view="missing"]) #parameters,
+.book[data-view]:not([data-view="command"],[data-view="usage"]) #usages,
+.book[data-view="parameter"] #parameters .parameter-entry:not(.is-current),
+.book[data-view="usage"] .scenario > h3,
+.book[data-view="build"] #try>summary {display:none}
+.book[data-view="build"] #try {padding:0;background:transparent;border:none}
+.book[data-view="build"] #try>p {margin:0;color:var(--muted);font-size:.95rem}
+.book[data-view="build"] #hub-form:empty {padding:2rem 0}
+.book[data-view="build"] #hub-form:empty::after {content:"Loading form…"}
+:lang(zh) .book[data-view="build"] #hub-form:empty::after {content:"正在加载表单…"}
+.book[data-view="usage"] .scenario {max-width:none;border:0;padding:.15rem 0}
+.book .scenario-body {line-height:1.64;display:flow-root}
+.book .scenario-body>.term-prose:first-child {font-size:1.08rem;color:var(--body-copy)}
+.book .scenario h4 {font-size:1.2rem;margin:1.45rem 0 .55rem}
+.book .term-example {margin:1.45rem 0 0;padding:1rem 1.15rem;border-radius:0 .5rem .5rem 0}
+.book .term-example h4,.book .book-results h4 {margin:0 0 .55rem}
+.book .example-command {margin:.8rem 0 .3rem;padding:1rem}
+.book .term-example .sample-copy {font:inherit;font-size:.9rem;font-weight:580;color:var(--blue);background:none;border:0;cursor:pointer;margin-right:1rem;padding:.38rem 0}
+.book .term-meta {margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.93rem}
+.book .book-results {margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1.2rem}
+.book .book-results .term-result {padding:.75rem 0;border-top:1px solid var(--line);margin:0}
+.book .term-result strong {font-size:1.04rem}
+.book .term-result .term-prose {margin-top:.45rem}
+.book .term-result small {line-height:1.5}
+.book .book-results summary {font-size:.9rem}
+.book[data-view] :is(.scenario.is-current,.parameter-entry.is-current,#try) {scroll-margin-top:100vh}
+@media(prefers-reduced-motion:no-preference) {
+  @view-transition {navigation:auto}
+  ::view-transition-group(root) {animation-duration:.14s}
+}
+@media(min-width:60rem){
+  .book[data-view="usage"] .scenario-body:has(.book-results) {display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);column-gap:clamp(2rem,4vw,4rem);align-items:start;grid-template-rows:repeat(6,auto) 1fr}
+  .book[data-view="usage"] .scenario-body>* {grid-column:1}
+  .book[data-view="usage"] .scenario-body>.book-results {grid-column:2;grid-row:1/14;padding:0 0 0 1.5rem;border:0;border-inline-start:1px solid var(--line);margin:0}
+}
+@media(max-width:58rem) {
+  .book .term-title {display:block}
+  .book .book-tools {margin:.85rem 0}
+  .rd .rd-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .rd .rd-toolbar nav {grid-column:1/-1;grid-row:1;flex-wrap:wrap}
+  .rd .rd-toolbar [data-ref-filter] {grid-column:1;grid-row:2}
+  .rd .rd-toolbar .rd-back {grid-column:2;grid-row:2}
+  .rd .rd-tasks {grid-template-columns:1fr}
+}
+@media(max-width:38rem) {
+  .term-doc nav.book-tabs,.rd .rd-toolbar nav.book-tabs {display:grid;grid-template-columns:1fr 1fr;gap:.08rem .6rem;width:100%}
+  .term-doc nav.book-tabs a {font-size:.91rem;white-space:normal;text-align:center;padding:.55rem .1rem}
+  .book>.book-tabs {margin-bottom:.85rem}
+  .book .term-title {margin-top:1rem}
+  .book .term-example {padding:.75rem}
+  .book .term-example .example-command {padding:.65rem}
+  .book .term-values {grid-template-columns:minmax(0,1fr)}
+  .book-index li,.rd .rd-tasks li:not([hidden]) {gap:.55rem}
+  .term-doc .book-action {font-size:.83rem}
+  .book .term-prose {max-width:100%}
+}

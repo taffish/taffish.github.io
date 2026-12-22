@@ -1,0 +1,3 @@
+[data-research-hits]:not([hidden]){display:block;margin:.85rem 0;text-align:start}
+[data-research-hits] div{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+[data-research-hits] a{padding:.35rem .65rem;border:1px solid var(--border,currentColor);border-radius:.4rem;font-size:.94rem}
