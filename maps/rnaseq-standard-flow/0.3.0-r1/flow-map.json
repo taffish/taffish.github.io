@@ -1,0 +1,694 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-standard-flow",
+  "version": "0.3.0-r1",
+  "repository": "taffish/rnaseq-standard-flow",
+  "commit": "54ac107a934f7772bfafa90bdb7c6e1e7210acd4",
+  "title": {
+    "zh": "从 RNA-seq reads 到差异表达与报告",
+    "en": "From RNA-seq reads to differential expression and reports"
+  },
+  "intro": {
+    "zh": "先选计数来源：参考转录组定量、基因组比对计数，或无参考基因组的从头转录本定量。这里展示三条代表路线，不穷举所有参数组合。",
+    "en": "Choose the source of counts: reference transcript quantification, alignment-based gene counts, or de novo transcript quantification. These are three representative routes, not every option combination."
+  },
+  "nodes": [
+    {
+      "id": "inputs",
+      "label": {
+        "zh": "样本、比较设计与本地资源",
+        "en": "Samples, comparison design and local resources"
+      },
+      "detail": {
+        "zh": "样本表指向 reads；元数据、设计式和对比定义要比较的样本组。有参考路线另给基因组、注释和基因集；从头路线改用本地蛋白库和 GO 映射。",
+        "en": "The sample sheet points to the reads. Metadata, the design and the contrast define the comparison. Supply a genome, annotation and gene sets for reference mode, or a local protein database and GO mapping for de novo mode."
+      },
+      "kind": "input",
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            579,
+            580
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            627,
+            653
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1160,
+            1164
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference-bundle",
+      "label": {
+        "zh": "准备参考索引",
+        "en": "Build reference indexes"
+      },
+      "detail": {
+        "zh": "用基因组和注释建立 Salmon 索引及转录本到基因的映射。双路线还建立 HISAT2 基因组索引。",
+        "en": "Build the Salmon index and transcript-to-gene mapping from the genome and annotation. The combined route also builds a HISAT2 genome index."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-index-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            706,
+            710
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            851,
+            873
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            884,
+            890
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quantify-reference",
+      "label": {
+        "zh": "参考转录组定量",
+        "en": "Quantify against the reference transcriptome"
+      },
+      "detail": {
+        "zh": "用 Salmon 和 tximport 从样本 reads 得到基因计数矩阵。即使选择双路线与 featureCounts，此步仍然运行，但它的矩阵不用于该路线的差异比较。",
+        "en": "Salmon and tximport produce a gene count matrix from sample reads. This step still runs in the combined featureCounts example, but its matrix is not used for that comparison."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-expression-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            749,
+            754
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            892,
+            916
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1028,
+            1033
+          ]
+        }
+      ]
+    },
+    {
+      "id": "align-count",
+      "label": {
+        "zh": "比对、质控与基因计数",
+        "en": "Align reads, assess alignments and count genes"
+      },
+      "detail": {
+        "zh": "HISAT2 比对产生 BAM 清单。比对质控与 featureCounts 分别使用这批比对结果；它们不是前后相接的计数步骤。",
+        "en": "HISAT2 alignment produces a BAM file list. Alignment QC and featureCounts use those alignments separately: the QC report is not input to counting."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-alignment-flow",
+          "version": "0.2.0-r1"
+        },
+        {
+          "app": "rnaseq-alignment-qc-flow",
+          "version": "0.2.0-r1"
+        },
+        {
+          "app": "rnaseq-count-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            928,
+            949
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            959,
+            978
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            995,
+            1009
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "label": {
+        "zh": "从头组装转录本",
+        "en": "Assemble transcripts de novo"
+      },
+      "detail": {
+        "zh": "从样本 reads 组装并过滤转录本；同一份转录本 FASTA 供后续定量和功能注释使用。",
+        "en": "Assemble and filter transcripts from the reads. The same transcript FASTA is used for quantification and functional annotation."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-denovo-assembly-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1046,
+            1053
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1074,
+            1079
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1088,
+            1094
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1124,
+            1133
+          ]
+        }
+      ]
+    },
+    {
+      "id": "denovo-quant",
+      "label": {
+        "zh": "对组装转录本定量",
+        "en": "Quantify assembled transcripts"
+      },
+      "detail": {
+        "zh": "将 reads 对回组装转录本，生成转录本计数矩阵。这里比较的是转录本，不应误读为参考基因计数。",
+        "en": "Quantify reads against the assembly to produce a transcript count matrix. The comparison is at transcript level, not reference-gene level."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-denovo-expression-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1088,
+            1096
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1102,
+            1114
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1150,
+            1152
+          ]
+        }
+      ]
+    },
+    {
+      "id": "annotation",
+      "label": {
+        "zh": "产生富集用注释与背景",
+        "en": "Derive gene sets and background"
+      },
+      "detail": {
+        "zh": "将组装转录本与本地蛋白库、GO 映射配合使用，生成富集所需的 GMT 集合与背景表。",
+        "en": "Use the assembled transcripts, local protein database and GO mapping to derive GMT gene sets and a background table for enrichment."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-denovo-annotation-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1124,
+            1139
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1150,
+            1152
+          ]
+        }
+      ]
+    },
+    {
+      "id": "differential",
+      "label": {
+        "zh": "比较表达差异",
+        "en": "Test for differential expression"
+      },
+      "detail": {
+        "zh": "按此路线选定的一份计数矩阵，结合样本元数据、设计式和对比做差异表达分析，提供显著与排序列表。",
+        "en": "Run differential expression with the selected count matrix, sample metadata, design and contrast. It supplies significant and ranked lists."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-de-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1028,
+            1033
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1150,
+            1152
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1160,
+            1177
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1204,
+            1209
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enrichment",
+      "label": {
+        "zh": "离线富集",
+        "en": "Run offline enrichment"
+      },
+      "detail": {
+        "zh": "将差异分析的显著与排序列表和本路线的基因集配对，输出 ORA 与 GSEA 结果表。",
+        "en": "Combine the significant and ranked lists with this route’s gene sets to produce ORA and GSEA tables."
+      },
+      "kind": "subflow",
+      "refs": [
+        {
+          "app": "rnaseq-enrichment-flow",
+          "version": "0.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1204,
+            1213
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1253,
+            1274
+          ]
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "label": {
+        "zh": "阅读项目报告",
+        "en": "Read the project reports"
+      },
+      "detail": {
+        "zh": "报告子流程汇总本次项目输出树。顶层 04_reports/ 中的 rnaseq_report.html 是主报告，report_interpretation.html 是解读页。",
+        "en": "The report subflow collects results from the project output tree. In the top-level 04_reports/ directory, open rnaseq_report.html for the main report and report_interpretation.html for interpretation."
+      },
+      "kind": "output",
+      "refs": [
+        {
+          "app": "rnaseq-report-flow",
+          "version": "0.3.0-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1309,
+            1327
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1337,
+            1348
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "reference",
+      "label": {
+        "zh": "有参考 · Salmon 计数",
+        "en": "Reference · Salmon counts"
+      },
+      "note": {
+        "zh": "默认路线：以 Salmon/tximport 的基因计数矩阵做差异分析。",
+        "en": "Default route: the Salmon/tximport gene count matrix feeds differential expression."
+      },
+      "stops": [
+        "inputs",
+        "reference-bundle",
+        "quantify-reference",
+        "differential",
+        "enrichment",
+        "report"
+      ]
+    },
+    {
+      "id": "alignment-counts",
+      "label": {
+        "zh": "有参考 · 加入比对计数",
+        "en": "Reference · add alignment-based counts"
+      },
+      "note": {
+        "zh": "此处展示 --route both 且 --de-source featurecounts。Salmon 定量仍会运行；若改选 Salmon 计数，差异分析的输入也随之改变。",
+        "en": "This example uses --route both and --de-source featurecounts. Salmon quantification still runs; selecting Salmon instead would change which matrix enters differential expression."
+      },
+      "stops": [
+        "inputs",
+        "reference-bundle",
+        "quantify-reference",
+        "align-count",
+        "differential",
+        "enrichment",
+        "report"
+      ]
+    },
+    {
+      "id": "denovo",
+      "label": {
+        "zh": "无参考基因组 · 从头组装",
+        "en": "No reference genome · de novo assembly"
+      },
+      "note": {
+        "zh": "--mode denovo 不使用参考基因组和注释，但不等于无外部资源：本地蛋白数据库和 GO 映射仍必需。",
+        "en": "--mode denovo uses neither a reference genome nor its annotation, but still requires a local protein database and GO mapping."
+      },
+      "stops": [
+        "inputs",
+        "assembly",
+        "denovo-quant",
+        "annotation",
+        "differential",
+        "enrichment",
+        "report"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "inputs",
+      "to": "reference-bundle",
+      "label": {
+        "zh": "基因组与注释",
+        "en": "Genome and annotation"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "reference-bundle",
+      "to": "quantify-reference",
+      "label": {
+        "zh": "Salmon 索引与转录本映射",
+        "en": "Salmon index and transcript mapping"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "quantify-reference",
+      "label": {
+        "zh": "样本 reads",
+        "en": "Sample reads"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "reference-bundle",
+      "to": "align-count",
+      "label": {
+        "zh": "HISAT2 索引与注释",
+        "en": "HISAT2 index and annotation"
+      },
+      "routes": [
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "align-count",
+      "label": {
+        "zh": "样本 reads",
+        "en": "Sample reads"
+      },
+      "routes": [
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "quantify-reference",
+      "to": "differential",
+      "label": {
+        "zh": "Salmon/tximport 基因计数",
+        "en": "Salmon/tximport gene counts"
+      },
+      "routes": [
+        "reference"
+      ]
+    },
+    {
+      "from": "align-count",
+      "to": "differential",
+      "label": {
+        "zh": "featureCounts 基因计数",
+        "en": "featureCounts gene counts"
+      },
+      "routes": [
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "assembly",
+      "label": {
+        "zh": "样本 reads",
+        "en": "Sample reads"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "assembly",
+      "to": "denovo-quant",
+      "label": {
+        "zh": "组装转录本 FASTA",
+        "en": "Assembled transcript FASTA"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "denovo-quant",
+      "label": {
+        "zh": "样本 reads",
+        "en": "Sample reads"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "assembly",
+      "to": "annotation",
+      "label": {
+        "zh": "组装转录本 FASTA",
+        "en": "Assembled transcript FASTA"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "annotation",
+      "label": {
+        "zh": "本地蛋白库与 GO 映射",
+        "en": "Protein database and GO mapping"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "denovo-quant",
+      "to": "differential",
+      "label": {
+        "zh": "转录本计数矩阵",
+        "en": "Transcript count matrix"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "differential",
+      "label": {
+        "zh": "样本元数据与对比",
+        "en": "Sample metadata and contrast"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts",
+        "denovo"
+      ]
+    },
+    {
+      "from": "differential",
+      "to": "enrichment",
+      "label": {
+        "zh": "显著与排序列表",
+        "en": "Significant and ranked lists"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts",
+        "denovo"
+      ]
+    },
+    {
+      "from": "inputs",
+      "to": "enrichment",
+      "label": {
+        "zh": "本地基因集",
+        "en": "Local gene sets"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts"
+      ]
+    },
+    {
+      "from": "annotation",
+      "to": "enrichment",
+      "label": {
+        "zh": "GMT 与背景表",
+        "en": "GMT and background"
+      },
+      "routes": [
+        "denovo"
+      ]
+    },
+    {
+      "from": "enrichment",
+      "to": "report",
+      "label": {
+        "zh": "富集结果纳入项目输出树",
+        "en": "Enrichment results in the project output tree"
+      },
+      "routes": [
+        "reference",
+        "alignment-counts",
+        "denovo"
+      ]
+    }
+  ]
+}

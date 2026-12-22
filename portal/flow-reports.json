@@ -1,0 +1,105 @@
+[
+  {
+    "targets": [
+      {
+        "app": "bam-qc-flow",
+        "version": "0.2.0-r1",
+        "commit": "27741bad81874b8762b76545520a40a516b87b34",
+        "role": "workflow"
+      }
+    ],
+    "files": [
+      {
+        "path": "flows/bam-qc-flow/example-out/04_reports/bam_qc_report.html",
+        "bytes": 3263141,
+        "kind": "main",
+        "zh": "BAM 质控示例报告",
+        "en": "BAM QC example report"
+      },
+      {
+        "path": "flows/bam-qc-flow/example-out/04_reports/multiqc_report.html",
+        "bytes": 2351490,
+        "kind": "supplement",
+        "zh": "MultiQC 报告",
+        "en": "MultiQC report"
+      }
+    ]
+  },
+  {
+    "targets": [
+      {
+        "app": "ngs-qc-flow",
+        "version": "0.2.0-r1",
+        "commit": "7521db5229ddcfa28a286bf4096f4788b7d350aa",
+        "role": "workflow"
+      }
+    ],
+    "files": [
+      {
+        "path": "flows/ngs-qc-flow/example-out/04_reports/ngs_qc_report.html",
+        "bytes": 7023389,
+        "kind": "main",
+        "zh": "NGS 质控示例报告",
+        "en": "NGS QC example report"
+      },
+      {
+        "path": "flows/ngs-qc-flow/example-out/04_reports/multiqc_report.html",
+        "bytes": 2440913,
+        "kind": "supplement",
+        "zh": "MultiQC 报告",
+        "en": "MultiQC report"
+      }
+    ]
+  },
+  {
+    "targets": [
+      {
+        "app": "phylogeny-flow",
+        "version": "0.2.0-r1",
+        "commit": "26c89aa7c51e24cf39d728179d6805b45c6d8507",
+        "role": "workflow"
+      }
+    ],
+    "files": [
+      {
+        "path": "flows/phylogeny-flow/cytc-out/04_reports/phylogeny_report.html",
+        "bytes": 176449,
+        "kind": "main",
+        "zh": "系统发育示例报告",
+        "en": "Phylogeny example report"
+      }
+    ]
+  },
+  {
+    "targets": [
+      {
+        "app": "rnaseq-standard-flow",
+        "version": "0.3.0-r1",
+        "commit": "54ac107a934f7772bfafa90bdb7c6e1e7210acd4",
+        "role": "workflow"
+      },
+      {
+        "app": "rnaseq-report-flow",
+        "version": "0.3.0-r2",
+        "commit": "3bbbb1b21ab5535c410d39521b587f536bb4d73e",
+        "role": "compiler"
+      }
+    ],
+    "files": [
+      {
+        "path": "rnaseq-flows/examples/yeast-standard-report/04_reports/rnaseq_report.html",
+        "bytes": 65973498,
+        "kind": "main",
+        "zh": "酵母有参示例报告",
+        "en": "Yeast reference example report"
+      },
+      {
+        "path": "rnaseq-flows/examples/yeast-denovo-standard-report/04_reports/rnaseq_report.html",
+        "bytes": 69609659,
+        "kind": "main",
+        "zh": "酵母无参示例报告",
+        "en": "Yeast de novo example report"
+      }
+    ]
+  }
+]

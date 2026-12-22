@@ -1,0 +1,5 @@
+.reading-end{margin:1rem 0 2rem;text-align:end}.reading-top{display:none}
+.reading-top.visible{display:block;position:fixed;right:max(.8rem,env(safe-area-inset-right));bottom:max(.7rem,env(safe-area-inset-bottom));z-index:4;border:1px solid var(--line);background:var(--surface);color:var(--blue-dark);padding:.5rem .8rem;border-radius:.5rem;font-size:.88rem;font-weight:650;text-decoration:none;box-shadow:0 2px 8px #0002}
+body:has(#hub-form :focus) .reading-top:not(:focus){display:none}
+:where(#content,.term-doc [id]){scroll-margin-top:5.5rem}
+@media print{.reading-top,.reading-end{display:none!important}}

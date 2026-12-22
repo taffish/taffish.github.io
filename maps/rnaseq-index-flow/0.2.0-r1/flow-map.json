@@ -1,0 +1,329 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-index-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-index-flow",
+  "commit": "fdaa4a55f7827a531a7539c48171f69e970efbbc",
+  "title": {
+    "zh": "准备转录本参考和定量索引",
+    "en": "Prepare a transcript reference and quantifier indexes"
+  },
+  "intro": {
+    "zh": "展示两种来源怎样进入转录本索引；基因组模式还可独立构建 HISAT2 索引。图中只展示请求相应索引时的路线。",
+    "en": "Two source modes feed transcript indexing; genome mode can also build a separate HISAT2 index. The maps show routes where the corresponding indexes are requested."
+  },
+  "nodes": [
+    {
+      "id": "genome",
+      "kind": "input",
+      "label": {
+        "zh": "基因组与注释",
+        "en": "Genome and annotation"
+      },
+      "detail": {
+        "zh": "--genome 和 --annotation 配套，不与转录本模式混用。",
+        "en": "Supply --genome with --annotation, separately from transcript-only mode."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            290,
+            305
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            388,
+            395
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prepare",
+      "kind": "stage",
+      "label": {
+        "zh": "提取转录本和映射",
+        "en": "Extract transcripts and mapping"
+      },
+      "detail": {
+        "zh": "AGAT 规范化注释，gffread 使用基因组和注释提取转录本，流程从 GFF3 写出 tx2gene。",
+        "en": "AGAT normalizes the annotation; gffread extracts transcripts from the genome and annotation, and the flow writes tx2gene from GFF3."
+      },
+      "refs": [
+        {
+          "app": "agat",
+          "version": "1.7.0-r1"
+        },
+        {
+          "app": "gffread",
+          "version": "0.12.9-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            402,
+            413
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            443,
+            471
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "kind": "input",
+      "label": {
+        "zh": "转录本 FASTA 和 tx2gene",
+        "en": "Transcript FASTA and tx2gene"
+      },
+      "detail": {
+        "zh": "已有转录本时两项都需提供。该模式复制、检查输入，不从 GFF3 提取。",
+        "en": "Supply both files in transcript-only mode. Inputs are copied and checked, not extracted from GFF3."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            297,
+            305
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            472,
+            514
+          ]
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "kind": "stage",
+      "label": {
+        "zh": "建立转录本索引",
+        "en": "Build transcript indexes"
+      },
+      "detail": {
+        "zh": "按 --indexer 选择 Salmon、Kallisto 或二者。两者直接读取转录本 FASTA，不依赖彼此。",
+        "en": "--indexer selects Salmon, Kallisto or both. Each consumes the transcript FASTA, not the other index."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        },
+        {
+          "app": "kallisto",
+          "version": "0.52.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            245,
+            249
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            523,
+            544
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            546,
+            568
+          ]
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "kind": "output",
+      "label": {
+        "zh": "定量用索引",
+        "en": "Quantifier indexes"
+      },
+      "detail": {
+        "zh": "根据选择产生 Salmon 索引目录或 Kallisto transcripts.idx，或同时保留二者。",
+        "en": "Depending on selection, retain a Salmon index directory, Kallisto transcripts.idx, or both."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            524,
+            542
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            548,
+            565
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hisat",
+      "kind": "output",
+      "label": {
+        "zh": "基因组比对索引",
+        "en": "Genome alignment index"
+      },
+      "detail": {
+        "zh": "仅基因组模式可另选 --genome-indexer hisat2；hisat2-build 以基因组而非转录本为输入。",
+        "en": "Only genome mode supports --genome-indexer hisat2; hisat2-build reads the genome rather than the transcript FASTA."
+      },
+      "refs": [
+        {
+          "app": "hisat2",
+          "version": "2.2.2-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            297,
+            300
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            570,
+            594
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "extract",
+      "label": {
+        "zh": "从基因组建定量索引",
+        "en": "Index extracted transcripts"
+      },
+      "note": {
+        "zh": "先规范注释并提取转录本，再用选定的工具建定量索引。",
+        "en": "Normalize the annotation and extract transcripts before building the selected quantifier index."
+      },
+      "stops": [
+        "genome",
+        "prepare",
+        "index",
+        "products"
+      ]
+    },
+    {
+      "id": "direct",
+      "label": {
+        "zh": "从已有转录本建索引",
+        "en": "Index supplied transcripts"
+      },
+      "note": {
+        "zh": "利用随 tx2gene 提供的转录本 FASTA，跳过注释处理。",
+        "en": "Use the transcript FASTA supplied with tx2gene, without annotation conversion."
+      },
+      "stops": [
+        "ready",
+        "index",
+        "products"
+      ]
+    },
+    {
+      "id": "alignment",
+      "label": {
+        "zh": "另建 HISAT2 索引",
+        "en": "Also build a HISAT2 index"
+      },
+      "note": {
+        "zh": "这是基因组模式的可选侧支，不以定量索引为输入。",
+        "en": "This optional branch in genome mode does not consume a quantifier index."
+      },
+      "stops": [
+        "genome",
+        "hisat"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "genome",
+      "to": "prepare",
+      "label": {
+        "zh": "基因组与注释",
+        "en": "Genome plus annotation"
+      },
+      "routes": [
+        "extract"
+      ]
+    },
+    {
+      "from": "prepare",
+      "to": "index",
+      "label": {
+        "zh": "提取的转录本 FASTA",
+        "en": "Extracted transcript FASTA"
+      },
+      "routes": [
+        "extract"
+      ]
+    },
+    {
+      "from": "ready",
+      "to": "index",
+      "label": {
+        "zh": "提供的转录本 FASTA",
+        "en": "Supplied transcript FASTA"
+      },
+      "routes": [
+        "direct"
+      ]
+    },
+    {
+      "from": "index",
+      "to": "products",
+      "label": {
+        "zh": "已请求的索引文件",
+        "en": "Requested index files"
+      },
+      "routes": [
+        "extract",
+        "direct"
+      ]
+    },
+    {
+      "from": "genome",
+      "to": "hisat",
+      "label": {
+        "zh": "基因组 FASTA",
+        "en": "Genome FASTA"
+      },
+      "routes": [
+        "alignment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-denovo-expression-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-denovo-expression-flow",
+  "commit": "6605ad97bcea7519768f38c174d25baae3b26a49",
+  "title": {
+    "zh": "定量组装转录本，再按需汇总",
+    "en": "Quantify assembled transcripts and optionally aggregate"
+  },
+  "intro": {
+    "zh": "对比转录本矩阵和带分组映射的汇总结果；读段清洗与 QC 未单独绘制。",
+    "en": "Compare transcript matrices with grouped outputs when a mapping is supplied. Read trimming and QC are not shown as separate stages."
+  },
+  "nodes": [
+    {
+      "id": "transcripts",
+      "kind": "input",
+      "label": {
+        "zh": "组装转录本 FASTA",
+        "en": "Assembled transcript FASTA"
+      },
+      "detail": {
+        "zh": "此版使用输入的组装序列在流程内建立 Salmon 索引。",
+        "en": "This version builds its Salmon index from the supplied assembled transcripts."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            216,
+            224
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            583,
+            599
+          ]
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "kind": "stage",
+      "label": {
+        "zh": "建立 Salmon 索引",
+        "en": "Build a Salmon index"
+      },
+      "detail": {
+        "zh": "Salmon 以组装转录本为参考，流程检查索引中的 info.json。",
+        "en": "Salmon indexes the assembled transcripts; the flow checks for info.json."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            583,
+            599
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reads",
+      "kind": "input",
+      "label": {
+        "zh": "样本表与 FASTQ",
+        "en": "Samples and reads"
+      },
+      "detail": {
+        "zh": "使用样本表指定的 reads；如已启用清洗，改用 fastp 生成的 reads。",
+        "en": "Use the reads from the sample sheet or the cleaned reads when trimming is enabled."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            327,
+            342
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            525,
+            544
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            565,
+            581
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quant",
+      "kind": "stage",
+      "label": {
+        "zh": "逐样本定量",
+        "en": "Quantify each sample"
+      },
+      "detail": {
+        "zh": "Salmon 使用索引及每个样本的 reads，分别生成 quant.sf。",
+        "en": "Salmon uses the index and each sample’s reads to produce one quant.sf per sample."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            599,
+            621
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            629,
+            650
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "kind": "output",
+      "label": {
+        "zh": "转录本计数与 TPM",
+        "en": "Transcript counts and TPM"
+      },
+      "detail": {
+        "zh": "Salmon quantmerge 的结果整理成 transcript_counts.tsv 和 transcript_tpm.tsv。",
+        "en": "Merged Salmon estimates become transcript_counts.tsv and transcript_tpm.tsv."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            666,
+            680
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            692,
+            713
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mapping",
+      "kind": "input",
+      "label": {
+        "zh": "基因或聚类映射",
+        "en": "Gene or cluster mapping"
+      },
+      "detail": {
+        "zh": "--tx2gene 和 --cluster-map 二选一，若均省略则不汇总。",
+        "en": "Supply either --tx2gene or --cluster-map, not both. Omitting both skips aggregation."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            224,
+            239
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            735,
+            738
+          ]
+        }
+      ]
+    },
+    {
+      "id": "groups",
+      "kind": "output",
+      "label": {
+        "zh": "按映射汇总的矩阵",
+        "en": "Grouped matrices"
+      },
+      "detail": {
+        "zh": "从转录本计数和 TPM 分别汇总 gene_counts.tsv 和 gene_tpm.tsv；聚类标识并非已注释的基因。",
+        "en": "Transcript counts and TPM are aggregated into gene_counts.tsv and gene_tpm.tsv; cluster identifiers are not necessarily annotated genes."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            716,
+            738
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "tx",
+      "label": {
+        "zh": "仅转录本",
+        "en": "Transcripts only"
+      },
+      "note": {
+        "zh": "不提供映射，保留转录本水平的计数和 TPM。",
+        "en": "Omit the mapping to retain transcript-level counts and TPM."
+      },
+      "stops": [
+        "transcripts",
+        "index",
+        "reads",
+        "quant",
+        "matrix"
+      ]
+    },
+    {
+      "id": "grouped",
+      "label": {
+        "zh": "附加分组矩阵",
+        "en": "Add grouped matrices"
+      },
+      "note": {
+        "zh": "提供基因或聚类映射时，在转录本矩阵以外另行汇总。",
+        "en": "A gene or cluster mapping adds grouped matrices alongside the transcript matrices."
+      },
+      "stops": [
+        "transcripts",
+        "index",
+        "reads",
+        "quant",
+        "matrix",
+        "mapping",
+        "groups"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "transcripts",
+      "to": "index",
+      "label": {
+        "zh": "转录本序列",
+        "en": "Transcript sequences"
+      },
+      "routes": [
+        "tx",
+        "grouped"
+      ]
+    },
+    {
+      "from": "index",
+      "to": "quant",
+      "label": {
+        "zh": "Salmon 索引",
+        "en": "Salmon index"
+      },
+      "routes": [
+        "tx",
+        "grouped"
+      ]
+    },
+    {
+      "from": "reads",
+      "to": "quant",
+      "label": {
+        "zh": "单端或双端 reads",
+        "en": "Single- or paired-end reads"
+      },
+      "routes": [
+        "tx",
+        "grouped"
+      ]
+    },
+    {
+      "from": "quant",
+      "to": "matrix",
+      "label": {
+        "zh": "各样本的 quant.sf",
+        "en": "Per-sample quant.sf"
+      },
+      "routes": [
+        "tx",
+        "grouped"
+      ]
+    },
+    {
+      "from": "matrix",
+      "to": "groups",
+      "label": {
+        "zh": "计数与 TPM 矩阵",
+        "en": "Count and TPM matrices"
+      },
+      "routes": [
+        "grouped"
+      ]
+    },
+    {
+      "from": "mapping",
+      "to": "groups",
+      "label": {
+        "zh": "转录本到分组的关系",
+        "en": "Transcript-to-group mapping"
+      },
+      "routes": [
+        "grouped"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+/* Version identity and the four destinations share one layout. */
+.term-doc.app-shell {--rd-header:76px;max-width:70rem;margin:1.15rem auto 3rem}
+.app-shell .term-trail {margin:0 0 .75rem}
+.app-identity {display:flex;align-items:center;gap:.56rem 1rem;flex-wrap:wrap}
+.app-identity h1 {margin:0 auto 0 0;font-size:clamp(2rem,4.6vw,3rem);line-height:1.14;letter-spacing:-.012em;font-weight:680;overflow-wrap:anywhere}
+.app-identity h1 small {font-size:.52em;font-weight:540;letter-spacing:0;color:var(--muted);white-space:nowrap}
+.app-identity>p {order:3;flex-basis:100%;margin:0;font-size:1.04rem;line-height:1.52;color:var(--body-copy)}
+.app-identity .ao-sources {align-items:baseline;margin:0;font-size:.93rem}
+.app-identity .ao-sources button:disabled {padding:0;background:none;border:none;font:inherit;color:var(--muted)}
+.app-shell .ref-versions {margin:1rem 0 1.18rem}
+.app-shell #versions h2 {font-size:1rem;margin:0 .3rem 0 0;line-height:1.4;letter-spacing:normal}
+.app-shell .dx-total {font-size:.9rem;font-weight:430;color:var(--muted)}
+.app-shell #versions .ref-more {border:0;margin:0;padding:0;min-width:0}
+.app-shell .rd-toolbar nav.book-tabs {gap:.2rem .7rem}
+.app-shell .rd-toolbar {padding:.28rem .7rem}
+.app-shell .rd-toolbar nav {min-height:2.9rem}
+.app-context {margin:.85rem 0 .45rem;display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem 1rem}
+.app-context>p {color:var(--ink);margin:0 auto 0 0;font-weight:620}
+.app-context .rd-sources {padding:0;gap:.25rem .55rem}
+.command-line,.sole-heading,.entry-navigation {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.4rem 1rem}
+.entry-navigation {border-bottom:1px solid var(--line);padding-bottom:.25rem;margin-bottom:1.35rem}
+.ai-reading,.form-direct,.sole-heading a {font-weight:590;font-size:.94rem;white-space:nowrap;line-height:1.55;text-underline-offset:.23em}
+.sole-heading h2 {margin:.7rem 0}
+.sole-use #try {padding:0;background:none;border:0}
+.sole-use #try>summary,.sole-use #hub-form .hf-bar,.book[data-one-use] #hub-form .hf-bar {display:none}
+.single-caption {color:var(--ink)}
+.rd[data-reference="builder"] .rd-tasks a:first-child::after {content:none}
+.book .use-content,.book .book-results {min-width:0}
+.book .use-content>.term-prose:first-child {margin-top:0;font-size:1.08rem;color:var(--body-copy)}
+.book .use-content .term-example+.term-example {margin-top:1rem}
+@media(min-width:60rem){
+  .book[data-view="usage"] .scenario-body:has(.book-results) {grid-template-rows:auto}
+  .book[data-view="usage"] .scenario-body>.book-results {grid-row:1}
+}
+.ai-sheet {width:min(56rem,94vw);max-width:96vw;max-height:90vh;max-height:90dvh;overflow:auto;
+  border:1px solid var(--line);border-radius:.7rem;padding:clamp(.9rem,3vw,1.55rem);background:var(--surface);color:var(--ink)}
+.ai-sheet::backdrop {background:rgb(12 24 40/.43)}
+.ai-sheet[open] {display:flex;flex-direction:column}
+.ai-bar,.ai-actions {display:flex;align-items:center;gap:.48rem .9rem;flex-wrap:wrap}
+.ai-bar {justify-content:space-between}
+.ai-bar h2 {font-size:1.45rem;letter-spacing:normal;margin:0}
+.ai-sheet p {margin:.6rem 0 .95rem;color:var(--body-copy)}
+.ai-sheet button {font:inherit;font-weight:580;background:var(--surface);color:var(--blue);border:1px solid var(--line);padding:.45rem .8rem;border-radius:.4rem;cursor:pointer}
+.ai-sheet .ai-copy {background:var(--blue);color:var(--surface);border-color:var(--blue)}
+.ai-sheet button:hover {text-decoration:underline;text-underline-offset:.2em}
+.ai-sheet button:disabled {opacity:.5;cursor:default}
+.ai-actions span {color:var(--muted);overflow-wrap:anywhere}
+.ai-sheet .ai-body {white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;background:var(--surface-quiet);color:var(--ink);
+  border:1px solid var(--line);border-radius:.4rem;margin:1rem 0 0;min-height:6rem;padding:1rem;line-height:1.55;font-size:.94rem;tab-size:2}
+@media(max-width:58rem) {
+  .app-shell .rd-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .app-shell .rd-toolbar nav.book-tabs {grid-column:1/-1;grid-row:1}
+  .app-identity>p {order:0;font-size:1rem}
+  .app-context .rd-sources {font-size:.86rem}
+}
+@media(max-width:38rem) {
+  .app-shell .rd-toolbar {gap:.28rem;padding:.25rem .48rem}
+  .app-shell .rd-toolbar nav.book-tabs {gap:0 .4rem}
+  .app-shell .ref-versions {margin:.75rem 0 .96rem}
+  .app-identity .ao-sources {gap:.36rem .86rem}
+  .entry-navigation {padding:0 0 .6rem;gap:.55rem}
+  .ai-sheet .ai-body {padding:.65rem;font-size:.85rem}
+  .ai-actions {font-size:.92rem;gap:.45rem}
+}
+@media(max-width:1040px) and (scripting:none){.term-doc.app-shell{--rd-header:0px}}
+
+/* A positive and negative pair is a single field, not separate inputs. */
+.term-doc .qi-name a .op-note,
+.term-doc .op-title .op-note {
+  display:inline-block; font:500 .88rem/1.45 system-ui,sans-serif;
+  color:var(--muted); letter-spacing:normal;
+}
+.term-doc .qi-name a .op-choices,
+.term-doc .op-title .op-choices {
+  display:block; margin:.25rem 0; color:var(--body-copy);
+  font:400 .91rem/1.55 ui-monospace,monospace; overflow-wrap:anywhere;
+  letter-spacing:normal;
+}
+.term-doc .op-title .op-choices {max-width:72ch;font-size:1rem}
+.term-doc .op-title .op-note {font-size:1rem}
+#hub-form .choice-option span {overflow-wrap:anywhere}

@@ -1,0 +1,58 @@
+/* Only the group headings and the release/report disclosures are specific to Flows. */
+.fd-note,.fd-schema{font-size:.9rem;color:var(--muted)}
+.fd-group{margin-top:1.65rem;scroll-margin-top:6rem}
+.fd-group h2{display:flex;align-items:baseline;gap:.7rem;font-size:1.32rem;font-weight:650;letter-spacing:-.02em;line-height:1.4;margin:0 0 .24rem}
+.fd-group [data-count]{font-weight:450;color:var(--muted);font-size:.9rem;letter-spacing:0}
+.fd-name .fd-io{margin:.19rem 0 0;line-height:1.55;font-size:.9rem;color:var(--muted);text-wrap:pretty}
+.fd-io [aria-hidden]{padding-inline:.22rem .09rem}
+.fd-group [data-expand]{color:var(--blue);font-size:.94rem;gap:.65rem;min-height:2.32rem;margin:-.1rem 0 0}
+.fd-browser summary{cursor:pointer;list-style:none;display:flex;gap:.42rem;align-items:center;
+  min-height:2.35rem;width:fit-content;color:var(--muted);font-size:.91rem}
+.fd-browser summary::-webkit-details-marker{display:none}
+.fd-browser summary:after,.fd-group [data-expand]:after{content:'';width:.43rem;height:.43rem;flex:none;margin:-.2rem .16rem 0 .14rem;
+  border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg)}
+.fd-browser details[open]>summary:after,.fd-group [aria-expanded=true]:after{transform:translateY(.17rem) rotate(225deg)}
+.fd-versions summary{flex-wrap:wrap}
+.fd-samples summary{color:var(--blue);gap:.22rem}
+.fd-samples summary svg{width:1rem;height:1rem;margin-right:.1rem}
+.fd-versions .fd-release-list,.fd-docs{padding:.65rem 1.05rem;margin:.8rem 0 .1rem;border-inline-start:2px solid var(--line);
+  color:var(--body-copy);font-size:.91rem;background:color-mix(in srgb,var(--surface) 65%,transparent)}
+.fd-release-list :is(.fd-label,strong){font-weight:600;color:var(--ink)}
+.fd-release-list ul{display:flex;flex-wrap:wrap;list-style:none;margin:.25rem 0 .5rem;padding:0;gap:.16rem 1.15rem}
+.fd-release-list ul:last-child{margin-bottom:0}
+.fd-release-list a{display:inline-block;padding:.25rem 0}
+.fd-release-list small{font-size:.88em;color:var(--muted)}
+.fd-release-list code{white-space:normal}
+.fd-package .flow-examples{gap:.25rem 1.25rem;font-size:.91rem;margin:0;font-weight:500}
+.fd-package .flow-examples a[data-example-report]{font-size:inherit;background:none;padding:0;min-height:2.35rem;color:var(--blue)}
+.fd-package .flow-examples .flow-example-info{font-size:.86rem}
+.fd-browser .fd-note{margin:1.5rem 0 .28rem;border-top:1px solid var(--line);padding-top:1.1rem}
+.fd-schema{margin:0}
+.fd-schema a,.fd-note a{color:var(--muted)}
+.fd-browser~.p-more{border:0;margin-top:1.5rem}
+.fd-browser~.p-more h2{font-size:1.14rem;margin:.35rem 0 .75rem}
+.fd-browser~.p-more ul{display:flex;gap:.6rem 1.5rem;flex-wrap:wrap;list-style:none;padding:0;font-size:.92rem}
+/* Only the two short controls sit to the right. Their open panels take the
+   full row so a long dependency list never leaves an empty left column. */
+@media(min-width:760px){
+  .fd-row:not(:has([data-inline])) .fd-name{padding-right:13.5rem}
+  .fd-row[data-reports="1"] .fd-name{min-height:4.8rem}
+  .fd-package:not([data-inline]) .fd-versions summary,
+  .fd-package:not([data-inline]) .fd-samples summary,
+  .fd-package:not([data-inline])>.flow-examples{position:absolute;right:0;top:.67rem;max-width:13rem}
+  .fd-package:not([data-inline]) .fd-samples summary,
+  .fd-package:not([data-inline])>.flow-examples{top:2.97rem}
+
+}
+@media(max-width:759px){
+  .fd-group{margin-top:1.35rem}
+  .fd-group h2{font-size:1.19rem}
+  .fd-name .fd-io{font-size:.85rem}
+  .fd-package{display:flex;gap:0 1.3rem;flex-wrap:wrap;margin-top:.24rem;align-items:baseline}
+  .fd-package details{max-width:100%}
+  .fd-package details[open]{flex-basis:100%}
+  .fd-package :is(summary,.flow-examples a[data-example-report]){font-size:.88rem;min-height:2.75rem}
+  .fd-package :is(.fd-release-list,.fd-docs){margin:0 0 .4rem;padding:.4rem .75rem}
+  .fd-release-list a{padding:.55rem 0}
+  .fd-note,.fd-schema{font-size:.85rem}
+}

@@ -1,0 +1,311 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "bam-qc-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/bam-qc-flow",
+  "commit": "27741bad81874b8762b76545520a40a516b87b34",
+  "nodes": [
+    {
+      "id": "bam",
+      "kind": "input",
+      "label": {
+        "zh": "BAM 与索引",
+        "en": "BAMs and indexes"
+      },
+      "detail": {
+        "zh": "按样本登记坐标排序的 BAM 和 BAI/CSI；此 Flow 不负责排序或建索引。",
+        "en": "Supply a coordinate-sorted BAM and its BAI or CSI for each sample. This Flow does not sort or index BAMs."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            380,
+            392
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            853,
+            862
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "kind": "input",
+      "label": {
+        "zh": "目标区域 BED",
+        "en": "Target intervals (BED)"
+      },
+      "detail": {
+        "zh": "仅区域路线读取这份 BED；它不代替全基因组质控。",
+        "en": "The target-depth route reads these intervals in addition to the standard QC inputs."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            394,
+            398
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            469,
+            475
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "kind": "stage",
+      "label": {
+        "zh": "比对指标",
+        "en": "Alignment metrics"
+      },
+      "detail": {
+        "zh": "Samtools 对同一个 BAM 做完整性检查，生成 flagstat、stats、idxstats 和 coverage 指标。",
+        "en": "Samtools checks each BAM and produces flagstat, stats, idxstats and coverage metrics."
+      },
+      "refs": [
+        {
+          "app": "samtools",
+          "version": "1.23.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            414,
+            455
+          ]
+        }
+      ]
+    },
+    {
+      "id": "depth",
+      "kind": "stage",
+      "label": {
+        "zh": "全基因组深度",
+        "en": "Genome-wide depth"
+      },
+      "detail": {
+        "zh": "Mosdepth 直接读取 BAM 生成深度摘要，并不读取上一步的 Samtools 表。",
+        "en": "Mosdepth reads the BAM directly, not the Samtools tables."
+      },
+      "refs": [
+        {
+          "app": "mosdepth",
+          "version": "0.3.14-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            459,
+            467
+          ]
+        }
+      ]
+    },
+    {
+      "id": "targets",
+      "kind": "stage",
+      "label": {
+        "zh": "区域深度与阈值",
+        "en": "Depth across targets"
+      },
+      "detail": {
+        "zh": "Mosdepth 读取同一 BAM 和 BED，额外给出区域深度与阈值结果。",
+        "en": "Mosdepth takes the same BAM plus BED to add regional depth and threshold outputs."
+      },
+      "refs": [
+        {
+          "app": "mosdepth",
+          "version": "0.3.14-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            469,
+            479
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "kind": "output",
+      "label": {
+        "zh": "样本质控报告",
+        "en": "Sample QC reports"
+      },
+      "detail": {
+        "zh": "MultiQC 扫描结果目录生成 multiqc_report.html；另有流程自己的 bam_qc_report.html。",
+        "en": "MultiQC scans the results directory for multiqc_report.html; the Flow also writes bam_qc_report.html."
+      },
+      "refs": [
+        {
+          "app": "multiqc",
+          "version": "1.35-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            483,
+            491
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            853,
+            862
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "genome",
+      "label": {
+        "zh": "仅全基因组质控",
+        "en": "Genome-wide QC"
+      },
+      "note": {
+        "zh": "不传目标区域 BED。",
+        "en": "Omit the target BED."
+      },
+      "stops": [
+        "bam",
+        "metrics",
+        "depth",
+        "reports"
+      ]
+    },
+    {
+      "id": "with-bed",
+      "label": {
+        "zh": "增加目标区域质控",
+        "en": "Include target depth"
+      },
+      "note": {
+        "zh": "提供 BED，保留常规 BAM 指标。",
+        "en": "Supply target intervals; standard BAM metrics are retained."
+      },
+      "stops": [
+        "bam",
+        "bed",
+        "metrics",
+        "depth",
+        "targets",
+        "reports"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "bam",
+      "to": "metrics",
+      "label": {
+        "zh": "已索引的样本 BAM",
+        "en": "Indexed sample BAM"
+      },
+      "routes": [
+        "genome",
+        "with-bed"
+      ]
+    },
+    {
+      "from": "bam",
+      "to": "depth",
+      "label": {
+        "zh": "同一样本 BAM",
+        "en": "Same sample BAM"
+      },
+      "routes": [
+        "genome",
+        "with-bed"
+      ]
+    },
+    {
+      "from": "bam",
+      "to": "targets",
+      "label": {
+        "zh": "同一样本 BAM",
+        "en": "Same sample BAM"
+      },
+      "routes": [
+        "with-bed"
+      ]
+    },
+    {
+      "from": "bed",
+      "to": "targets",
+      "label": {
+        "zh": "目标区间",
+        "en": "Target intervals"
+      },
+      "routes": [
+        "with-bed"
+      ]
+    },
+    {
+      "from": "metrics",
+      "to": "reports",
+      "label": {
+        "zh": "比对指标文件",
+        "en": "Alignment metrics files"
+      },
+      "routes": [
+        "genome",
+        "with-bed"
+      ]
+    },
+    {
+      "from": "depth",
+      "to": "reports",
+      "label": {
+        "zh": "全基因组深度结果",
+        "en": "Genome-wide depth results"
+      },
+      "routes": [
+        "genome",
+        "with-bed"
+      ]
+    },
+    {
+      "from": "targets",
+      "to": "reports",
+      "label": {
+        "zh": "区域深度结果目录",
+        "en": "Regional depth outputs"
+      },
+      "routes": [
+        "with-bed"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从已索引 BAM 到样本质控报告",
+    "en": "From indexed BAMs to sample QC reports"
+  },
+  "intro": {
+    "zh": "从排序好的 BAM 开始。全基因组质控始终运行；另给 BED 时才增加目标区域深度。本图不展开报告排版。",
+    "en": "Start with coordinate-sorted BAMs. Genome-wide QC runs in both routes; a BED file adds target-region depth. Report layout is not shown."
+  }
+}

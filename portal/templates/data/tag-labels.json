@@ -1,0 +1,15 @@
+{
+  "alignment": "比对",
+  "fastq": "FASTQ 读段",
+  "genome-assembly": "基因组组装",
+  "genomics": "基因组学",
+  "phylogenetics": "系统发育",
+  "quality-control": "质量控制",
+  "rna-seq": "RNA 测序",
+  "sequence-analysis": "序列分析",
+  "single-cell": "单细胞",
+  "transcriptomics": "转录组学",
+  "variant-calling": "变异检测",
+  "visualization": "可视化",
+  "workflow": "工作流程"
+}

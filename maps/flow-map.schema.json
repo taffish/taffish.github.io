@@ -1,0 +1,41 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"TAFFISH Hub educational Flow map — local candidate 0.1",
+  "description":"Data only. In addition to this shape check the Hub validates exact release identity, dependency versions, source ranges, route membership and graph references.",
+  "type":"object","additionalProperties":false,
+  "required":["schema","app","version","repository","commit","title","intro","nodes","routes","edges"],
+  "properties":{
+    "schema":{"const":"flow-map/0.1"},
+    "app":{"$ref":"#/$defs/app"},"version":{"$ref":"#/$defs/app"},
+    "repository":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
+    "commit":{"type":"string","pattern":"^[a-f0-9]{40}$"},
+    "title":{"$ref":"#/$defs/t120"},"intro":{"$ref":"#/$defs/t600"},
+    "nodes":{"type":"array","minItems":2,"maxItems":72,"items":{"$ref":"#/$defs/node"}},
+    "routes":{"type":"array","minItems":1,"maxItems":24,"items":{"$ref":"#/$defs/route"}},
+    "edges":{"type":"array","minItems":1,"maxItems":180,"items":{"$ref":"#/$defs/edge"}}
+  },
+  "$defs":{
+    "id":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,63}$"},
+    "app":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$"},
+    "loc":{"type":"object","required":["zh","en"],"propertyNames":{"enum":["zh","en"]},"additionalProperties":{"type":"string","minLength":1,"pattern":"^(?!\\s)(?![\\s\\S]*\\s$)[^\\u0000-\\u001f]+$"}},
+    "t100":{"allOf":[{"$ref":"#/$defs/loc"},{"additionalProperties":{"maxLength":100}}]},
+    "t120":{"allOf":[{"$ref":"#/$defs/loc"},{"additionalProperties":{"maxLength":120}}]},
+    "t240":{"allOf":[{"$ref":"#/$defs/loc"},{"additionalProperties":{"maxLength":240}}]},
+    "t600":{"allOf":[{"$ref":"#/$defs/loc"},{"additionalProperties":{"maxLength":600}}]},
+    "t1400":{"allOf":[{"$ref":"#/$defs/loc"},{"additionalProperties":{"maxLength":1400}}]},
+    "ref":{"type":"object","additionalProperties":false,"required":["app","version"],"properties":{"app":{"$ref":"#/$defs/app"},"version":{"$ref":"#/$defs/app"}}},
+    "evidence":{"type":"object","additionalProperties":false,"required":["path","lines"],"properties":{
+      "path":{"type":"string","maxLength":250,"pattern":"^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$"},
+      "lines":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1}}}},
+    "node":{"type":"object","additionalProperties":false,"required":["id","kind","label","detail","refs","evidence"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"kind":{"enum":["input","stage","subflow","output"]},"label":{"$ref":"#/$defs/t100"},"detail":{"$ref":"#/$defs/t1400"},
+      "refs":{"type":"array","maxItems":24,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},
+      "evidence":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/evidence"}}}},
+    "route":{"type":"object","additionalProperties":false,"required":["id","label","note","stops"],"properties":{
+      "id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/t120"},"note":{"$ref":"#/$defs/t1400"},
+      "stops":{"type":"array","minItems":2,"maxItems":72,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}},
+    "edge":{"type":"object","additionalProperties":false,"required":["from","to","label","routes"],"properties":{
+      "from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/t240"},
+      "routes":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}}
+  }
+}

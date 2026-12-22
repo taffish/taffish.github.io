@@ -1,0 +1,15 @@
+.guide-home .landing-cover{display:grid;grid-template-columns:minmax(0,.98fr) minmax(0,1.12fr);align-items:center;gap:clamp(1.4rem,4.3vw,4.5rem);padding:clamp(2.4rem,6.8vw,5.75rem) 0 clamp(2.15rem,5.8vw,5rem)}
+.landing-kicker{display:flex;align-items:center;gap:.6rem;margin:0 0 1.05rem;font-size:.88rem;line-height:1.4;font-weight:600;color:var(--muted)}
+.landing-kicker::before{content:"";width:1.8rem;height:2px;background:var(--copper)}
+.landing-identity h1{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(2.65rem,5.2vw,4.5rem);line-height:1.08;letter-spacing:-.035em;font-weight:650;color:var(--ink)}
+.landing-identity h1 em{font-style:normal;font-weight:430;letter-spacing:-.04em;color:var(--copper-dark)}
+.landing-deck{margin:.95rem 0 0;max-width:39ch;color:var(--body-copy);font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.55;text-wrap:pretty}
+.landing-discovery{min-width:0}.guide-home .landing-cover #portal-search{max-width:none;margin:0}
+.guide-home .landing-cover .atlas-lookup form label{position:static;display:block;width:auto;height:auto;clip-path:none;overflow:visible;white-space:normal;font-size:.96rem;font-weight:650;color:var(--ink);margin:0 0 .55rem}
+.guide-home .landing-cover .lookup-entry{border-color:var(--line);border-radius:.65rem;box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 5%,transparent)}
+.guide-home .landing-cover .lookup-entry input{min-width:0}
+.guide-home .landing-cover .gh-paths ul{justify-content:flex-start;margin:.6rem 0 0;gap:.35rem 1.1rem}
+.guide-home .landing-cover .gh-paths a{font-size:.9rem;font-weight:550}
+.guide-home .landing-cover:has(.lookup-results:not([hidden])){align-items:start}
+@media(max-width:54rem){.guide-home .landing-cover{grid-template-columns:1fr;gap:1.75rem;padding:2.3rem 0 2rem}.landing-kicker{margin-bottom:.7rem}.landing-identity h1{font-size:clamp(2.65rem,8vw,3.8rem)}.landing-deck{max-width:none;margin-top:.6rem}.landing-discovery{max-width:42rem;width:100%}}
+@media(max-width:23rem){.guide-home .landing-cover .gh-paths ul{gap:.25rem .8rem}}

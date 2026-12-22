@@ -1,0 +1,231 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-count-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-count-flow",
+  "commit": "9ae73cdde467a0bd71b46f834c9fabc22059c25e",
+  "nodes": [
+    {
+      "id": "bams",
+      "kind": "input",
+      "label": {
+        "zh": "BAM 样本表",
+        "en": "Sample BAM manifest"
+      },
+      "detail": {
+        "zh": "用表中 sample_id 和 bam 识别样本；按该表顺序传入 BAM，逐一核验。",
+        "en": "Identify samples with sample_id and bam; validate the files and preserve their manifest order."
+      },
+      "refs": [
+        {
+          "app": "samtools",
+          "version": "1.23.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            314,
+            350
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            381,
+            395
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            412,
+            419
+          ]
+        }
+      ]
+    },
+    {
+      "id": "annotation",
+      "kind": "input",
+      "label": {
+        "zh": "基因组注释",
+        "en": "Genome annotation"
+      },
+      "detail": {
+        "zh": "根据指定的 feature 类型与分组属性生成计数用的注释副本。无法补齐相关属性时会报错。",
+        "en": "Prepare an annotation copy for the selected feature type and grouping attribute; unrecoverable missing attributes cause an error."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            269,
+            307
+          ]
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "kind": "stage",
+      "label": {
+        "zh": "分配 reads 或片段",
+        "en": "Assign reads or fragments"
+      },
+      "detail": {
+        "zh": "Subread 的 featureCounts 读取所有 BAM 和注释。--paired 增加成对计数选项；最小 MAPQ 大于零时另加过滤。",
+        "en": "Subread featureCounts reads all BAMs and the annotation. --paired enables pair counting; a positive minimum MAPQ adds a filter."
+      },
+      "refs": [
+        {
+          "app": "subread",
+          "version": "2.1.1-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            412,
+            431
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            435,
+            456
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "kind": "output",
+      "label": {
+        "zh": "按样本的基因计数",
+        "en": "Gene-by-sample counts"
+      },
+      "detail": {
+        "zh": "由 featureCounts 原始表的各样本列写出 gene_counts.tsv，以样本名作为列名。",
+        "en": "Write gene_counts.tsv from the sample columns of the featureCounts table, using the sample names as headers."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            203,
+            206
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            469,
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qc",
+      "kind": "output",
+      "label": {
+        "zh": "分配状态摘要",
+        "en": "Assignment summary"
+      },
+      "detail": {
+        "zh": "从 .summary 写出 assignment_summary.tsv，并按 --min-assigned-reads 检查总分配量。",
+        "en": "Build assignment_summary.tsv from .summary and check the total assigned count against --min-assigned-reads."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            502,
+            527
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "count",
+      "label": {
+        "zh": "生成计数矩阵",
+        "en": "Build the count matrix"
+      },
+      "note": {
+        "zh": "按 BAM 表和注释进行计数。单端或成对计数不改变图上的产物关系；这里只展示计数主线。",
+        "en": "Count against the annotation in BAM-manifest order. Single-read and pair counting have the same artifact relationships. This map focuses on counts."
+      },
+      "stops": [
+        "bams",
+        "annotation",
+        "count",
+        "matrix",
+        "qc"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "bams",
+      "to": "count",
+      "label": {
+        "zh": "已核验的 BAM 列表",
+        "en": "Validated BAM list"
+      },
+      "routes": [
+        "count"
+      ]
+    },
+    {
+      "from": "annotation",
+      "to": "count",
+      "label": {
+        "zh": "计数注释副本",
+        "en": "Prepared counting annotation"
+      },
+      "routes": [
+        "count"
+      ]
+    },
+    {
+      "from": "count",
+      "to": "matrix",
+      "label": {
+        "zh": "featureCounts 计数表",
+        "en": "featureCounts count table"
+      },
+      "routes": [
+        "count"
+      ]
+    },
+    {
+      "from": "count",
+      "to": "qc",
+      "label": {
+        "zh": "featureCounts 分配摘要",
+        "en": "featureCounts assignment summary"
+      },
+      "routes": [
+        "count"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从 BAM 清单到基因计数矩阵",
+    "en": "From a BAM manifest to a gene count matrix"
+  },
+  "intro": {
+    "zh": "featureCounts 同时读入注释和各样本 BAM。它的计数表与分配状态摘要分别生成矩阵与质控表；质控表不是矩阵的计算输入。",
+    "en": "featureCounts consumes an annotation and sample BAMs. Its count table feeds the matrix and its assignment summary feeds QC; the QC table is not an input to the matrix."
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-denovo-assembly-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-denovo-assembly-flow",
+  "commit": "ba167e98aeaad5548095bd2214c63224e9d33cbb",
+  "title": {
+    "zh": "从 FASTQ 组装转录本",
+    "en": "Assemble transcripts from FASTQ"
+  },
+  "intro": {
+    "zh": "比较两个可选组装器与共同的长度筛选。质控报告及可选的 BUSCO 完整性评估不在这两条主线上。",
+    "en": "Compare alternative assemblers and their common length filter. QC reporting and optional BUSCO assessment are outside these two routes."
+  },
+  "nodes": [
+    {
+      "id": "reads",
+      "kind": "input",
+      "label": {
+        "zh": "样本表与 FASTQ",
+        "en": "Sample sheet and FASTQ"
+      },
+      "detail": {
+        "zh": "由样本表找到同一批数据的单端或双端 reads。",
+        "en": "The sample sheet identifies single- or paired-end reads for this assembly."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            292,
+            301
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            359,
+            419
+          ]
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "kind": "stage",
+      "label": {
+        "zh": "选择组装用 reads",
+        "en": "Prepare assembly reads"
+      },
+      "detail": {
+        "zh": "启用清洗时 fastp 生成新 FASTQ，否则保留原 reads；流程整理出交给组装器的输入清单。",
+        "en": "If trimming is enabled, fastp produces cleaned FASTQs; otherwise the original reads are kept. The flow assembles the input list."
+      },
+      "refs": [
+        {
+          "app": "fastp",
+          "version": "1.3.3-r3"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            464,
+            495
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            505,
+            538
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trinity",
+      "kind": "stage",
+      "label": {
+        "zh": "Trinity 组装",
+        "en": "Trinity assembly"
+      },
+      "detail": {
+        "zh": "采用 Trinity 时，把其输出拷为本流程的原始转录本 FASTA。",
+        "en": "In Trinity mode its assembly is copied to the raw transcript FASTA."
+      },
+      "refs": [
+        {
+          "app": "trinity",
+          "version": "2.15.2-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            547,
+            595
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spades",
+      "kind": "stage",
+      "label": {
+        "zh": "rnaSPAdes 组装",
+        "en": "rnaSPAdes assembly"
+      },
+      "detail": {
+        "zh": "采用 rnaSPAdes 时，寻找其非空转录本 FASTA，作为本流程的原始组装。",
+        "en": "In rnaSPAdes mode the flow selects a nonempty transcript FASTA from its output."
+      },
+      "refs": [
+        {
+          "app": "spades",
+          "version": "4.2.0-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            595,
+            632
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "kind": "stage",
+      "label": {
+        "zh": "按长度筛选",
+        "en": "Filter by length"
+      },
+      "detail": {
+        "zh": "SeqKit 读取原始组装，并按最短长度保留转录本。",
+        "en": "SeqKit filters the raw assembly by minimum transcript length."
+      },
+      "refs": [
+        {
+          "app": "seqkit",
+          "version": "2.13.0-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            640,
+            654
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fasta",
+      "kind": "output",
+      "label": {
+        "zh": "筛选后的转录本",
+        "en": "Filtered transcripts"
+      },
+      "detail": {
+        "zh": "assembled_transcripts.filtered.fa 是筛选后的序列，未筛选的组装另行保留。",
+        "en": "assembled_transcripts.filtered.fa contains the retained sequences; the raw assembly is kept separately."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            299,
+            301
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            643,
+            654
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "trinity-path",
+      "label": {
+        "zh": "使用 Trinity",
+        "en": "Use Trinity"
+      },
+      "note": {
+        "zh": "选择 --assembler trinity 时走此分支，并不再运行 rnaSPAdes。",
+        "en": "Selecting --assembler trinity chooses this branch, not rnaSPAdes."
+      },
+      "stops": [
+        "reads",
+        "select",
+        "trinity",
+        "filter",
+        "fasta"
+      ]
+    },
+    {
+      "id": "spades-path",
+      "label": {
+        "zh": "使用 rnaSPAdes",
+        "en": "Use rnaSPAdes"
+      },
+      "note": {
+        "zh": "选择 --assembler rnaspades 时走此分支，并不再运行 Trinity。",
+        "en": "Selecting --assembler rnaspades chooses this branch, not Trinity."
+      },
+      "stops": [
+        "reads",
+        "select",
+        "spades",
+        "filter",
+        "fasta"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "reads",
+      "to": "select",
+      "label": {
+        "zh": "reads 路径",
+        "en": "Read paths"
+      },
+      "routes": [
+        "trinity-path",
+        "spades-path"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "trinity",
+      "label": {
+        "zh": "原始或清洗后的 FASTQ",
+        "en": "Original or cleaned FASTQs"
+      },
+      "routes": [
+        "trinity-path"
+      ]
+    },
+    {
+      "from": "select",
+      "to": "spades",
+      "label": {
+        "zh": "原始或清洗后的 FASTQ",
+        "en": "Original or cleaned FASTQs"
+      },
+      "routes": [
+        "spades-path"
+      ]
+    },
+    {
+      "from": "trinity",
+      "to": "filter",
+      "label": {
+        "zh": "原始组装 FASTA",
+        "en": "Raw assembly FASTA"
+      },
+      "routes": [
+        "trinity-path"
+      ]
+    },
+    {
+      "from": "spades",
+      "to": "filter",
+      "label": {
+        "zh": "原始组装 FASTA",
+        "en": "Raw assembly FASTA"
+      },
+      "routes": [
+        "spades-path"
+      ]
+    },
+    {
+      "from": "filter",
+      "to": "fasta",
+      "label": {
+        "zh": "保留的序列",
+        "en": "Retained sequences"
+      },
+      "routes": [
+        "trinity-path",
+        "spades-path"
+      ]
+    }
+  ]
+}

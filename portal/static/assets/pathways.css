@@ -1,0 +1,12 @@
+.pw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;padding:0;list-style:none;margin:1rem 0}
+.pw-grid li{display:flex;min-width:0}.pw-grid a{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.35rem;min-width:0;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.55rem;background:var(--surface,#fff);color:var(--ink);text-decoration:none}
+.pw-grid a:hover,.pw-grid a:focus-visible{border-color:var(--blue)}.pw-grid strong{font-size:1.06rem;line-height:1.3}.pw-grid span,.pw-about,.pw-note{font-size:.93rem;line-height:1.5;color:var(--muted)}
+.pw-general a{border-inline-start:.23rem solid var(--blue)}.pw-section>p{color:var(--muted)}
+.pw-page>nav:first-child,.pw-page .pw-task-nav{justify-content:flex-start}.pw-page header{margin-block:1.4rem}.pw-page header h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.14;margin:.2rem 0 .6rem;letter-spacing:-.025em}.pw-page header>p:last-child{max-width:65ch;color:var(--body-copy)}
+.pw-page section{margin-block:1.15rem 1.7rem;scroll-margin-top:7rem}.pw-page section h2{font-size:clamp(1.22rem,2vw,1.55rem);line-height:1.3;margin:0 0 .65rem}.pw-task-nav a{font-size:.94rem}
+.pw-choices{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:.6rem;background:var(--surface,#fff);overflow:hidden}
+.pw-choice{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;padding:.76rem 1rem}.pw-choice+li{border-top:1px solid var(--line)}.pw-choice>div,.pw-usage{display:flex;flex-direction:column;align-items:flex-start;gap:.22rem}.pw-about{overflow-wrap:anywhere}
+.pw-usage{color:var(--blue);line-height:1.4;text-decoration:none}.pw-usage>span:first-child{font-size:.84rem;font-weight:650;color:var(--muted)}.pw-usage>span:last-child{text-decoration:underline;text-underline-offset:.15em}.pw-explore{border-top:1px solid var(--line);padding-top:1.1rem}.pw-explore .disc-letters{justify-content:flex-start}
+@media(max-width:900px){.pw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pw-choice{grid-template-columns:1fr;gap:.45rem}.pw-grid a{padding:.65rem}.pw-grid span{font-size:.89rem}}
+@media(max-width:320px){.pw-grid{grid-template-columns:1fr}}

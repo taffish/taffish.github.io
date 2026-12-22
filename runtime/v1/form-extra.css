@@ -1,0 +1,256 @@
+/* Local to frozen help-v1 forms; inherited controls/theme remain identical to Browse. */
+#hub-form[data-v1] .split {display:flex;justify-content:space-between;align-items:baseline;gap:.45rem .8rem;flex-wrap:wrap}
+#hub-form[data-v1] .split h4 {color:var(--ink);margin:0;font-size:1rem}
+#hub-form[data-v1] .split h3 {margin:0 0 .5rem}
+#hub-form[data-v1] .hf-inspect>div {font-size:.94rem;max-width:30rem;line-height:1.9}
+#hub-form[data-v1] .hf-inspect code {white-space:pre-wrap}
+/* A task can have dozens of examples. Keep form and guidance above the fold
+   without moving the original task selector or removing any example. */
+#hub-form[data-v1] .hf-examples:has(>.hf-example:nth-child(2)) {
+  max-height:min(12rem,32vh); overflow:auto; overscroll-behavior:auto;
+  padding:0 .6rem .25rem .2rem; scrollbar-width:thin; scrollbar-gutter:stable;
+  border-inline-start:2px solid var(--line); padding-inline-start:.9rem;
+}
+@media(min-width:63.01rem) {
+  #hub-form[data-v1] .hf-top:has(.hf-example:nth-child(2)) {
+    grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+    grid-template-rows:auto 1fr; column-gap:clamp(1rem,3.2vw,2.8rem);
+  }
+  #hub-form[data-v1] .hf-top:has(.hf-example:nth-child(2)) .hf-context {grid-column:1}
+  #hub-form[data-v1] .hf-top:has(.hf-example:nth-child(2)) .hf-examples {grid-column:2;grid-row:1/3}
+}
+#hub-form[data-v1] .hf-env {display:block;font-size:.92rem;color:var(--muted)}
+#hub-form[data-v1] .hf-env fieldset {border:1px solid var(--line);border-radius:.45rem;margin:.45rem 0;padding:.6rem .85rem;min-width:0}
+#hub-form[data-v1] .tick {display:flex;gap:.4rem;align-items:center;color:var(--ink);margin:.25rem 0}
+#hub-form[data-v1] .hf-field>.split {justify-content:flex-start}
+#hub-form[data-v1] .hf-field>.split .input-state {margin-inline-end:auto}
+#hub-form[data-v1] .hf-field>small {color:var(--muted)}
+#hub-form[data-v1] .row {display:flex;align-items:center;gap:.25rem;margin-bottom:.45rem}
+#hub-form[data-v1] .row [data-value] {flex:1 1 auto}
+#hub-form[data-v1] .row button {flex:none;padding:.25rem .5rem;color:var(--blue);font-size:1rem}
+#hub-form[data-v1] :is(.hf-field>input,.hf-field>textarea,.hf-field>select,#manual-text) {display:block;width:100%;margin:.45rem 0}
+#hub-form[data-v1] textarea {resize:vertical;min-height:6rem}
+#hub-form[data-v1] .hf-doc .lines {white-space:pre-line}
+#hub-form[data-v1] .hf-doc .param>.param {border-left:2px solid var(--line);padding-left:.85rem}
+#hub-form[data-v1] .actions {display:flex;gap:.45rem;flex-wrap:wrap;margin:.65rem 0}
+#hub-form[data-v1] .hf-preview-panel {font-size:.94rem}
+#hub-form[data-v1] #status>.split {justify-content:flex-start}
+#hub-form[data-v1] #status code {font-size:.86rem;white-space:pre-wrap}
+#hub-form[data-v1] .argv {display:flex;flex-wrap:wrap;gap:.3rem;margin:.45rem 0 .65rem}
+#hub-form[data-v1] .argv span {padding:.2rem .42rem;border:1px solid var(--line);border-radius:.34rem;background:var(--surface);white-space:pre-wrap;font:normal .9rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+#hub-form[data-v1] .diagnostics small {display:block;color:var(--muted)}
+#hub-form[data-v1] .hf-actions {margin-top:.65rem}
+#hub-form[data-v1] #copy {background:var(--blue);color:var(--surface);border-color:transparent}
+#hub-form[data-v1] #copy:hover:not(:disabled) {background:var(--ink)}
+#hub-form[data-v1] #notes:not([hidden]) {display:block;margin-top:.85rem;font-size:.88rem}
+#hub-form[data-v1] #impacts h4 {font-size:1.05rem;margin:1rem 0 .6rem}
+#hub-form[data-v1] :is(.warn,[data-gap]) {border-left:.2rem solid var(--copper,#955023);padding:.2rem 0 .2rem .8rem;margin:.8rem 0}
+#hub-form[data-v1] .warn p {margin:.25rem 0}
+#hub-form[data-v1] #decision {white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;font-size:.8rem}
+@media(max-width:36rem) {
+  #hub-form[data-v1] .hf-field [data-value] {font-size:1rem}
+  #hub-form[data-v1] .hf-bar select {width:100%}
+  #hub-form[data-v1] .row button {padding:.2rem .33rem;min-width:1.7rem}
+}
+
+/* Scoped to the help-v1 editor: the earlier guided editor is unchanged. */
+#hub-form[data-v1] .sh-head,
+#hub-form[data-v1] .sh-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem .6rem;
+}
+#hub-form[data-v1] .sh-head {justify-content:space-between}
+#hub-form[data-v1] .sh-head label {font-size:1.12rem;font-weight:680}
+#hub-form[data-v1] .sh-badge {font-size:.84rem;color:var(--teal);font-weight:600}
+#hub-form[data-v1] .sh-main[data-state=manual] .sh-badge {color:var(--copper-dark)}
+#hub-form[data-v1] .sh-main[data-state=blocked] .sh-badge {color:var(--hf-warn)}
+#hub-form[data-v1] #shell-command {
+  display:block;
+  width:100%;
+  min-height:6.25rem;
+  margin:.6rem 0;
+  padding:.7rem .8rem;
+  font:normal .95rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  resize:vertical;
+  tab-size:2;
+}
+#hub-form[data-v1] #shell-command::placeholder {color:var(--muted);opacity:1}
+#hub-form[data-v1] #shell-command:focus {border-color:var(--blue)}
+#hub-form[data-v1] #copy-shell {
+  padding-inline:1rem;
+  background:var(--blue);
+  border-color:transparent;
+  color:var(--on-action);
+}
+#hub-form[data-v1] #copy-shell:hover:not(:disabled) {background:var(--blue-dark)}
+#hub-form[data-v1] #restore-shell {color:var(--blue)}
+#hub-form[data-v1] .sh-note,
+#hub-form[data-v1] .sh-warning {font-size:.88rem;line-height:1.5;margin:.6rem 0 0;color:var(--muted)}
+#hub-form[data-v1] .sh-warning {
+  white-space:pre-line;
+  color:var(--copper-dark);
+  border-inline-start:.18rem solid var(--copper);
+  padding-inline-start:.6rem;
+}
+#hub-form[data-v1] .sh-main {margin-bottom:.85rem}
+#hub-form[data-v1] #status .hf-status {font-size:1rem;margin:0}
+#hub-form[data-v1] #shell-advanced {
+  border-top:1px solid var(--line);
+  margin:.8rem 0 0;
+  padding-top:.65rem;
+}
+#hub-form[data-v1] #shell-advanced summary {font-weight:580}
+#hub-form[data-v1] #shell-advanced .argv span {max-width:100%;overflow-wrap:anywhere}
+#hub-form[data-v1] #shell-advanced small {color:var(--muted)}
+#hub-form[data-v1] #shell-advanced #copy {background:var(--surface);border-color:var(--line);color:var(--blue)}
+#hub-form[data-v1] #shell-advanced #copy:hover:not(:disabled) {border-color:var(--blue)}
+
+/* Flex wraps the whole set of choices below a value when space runs out.
+   List controls stay next to the value, even with a separate help line. */
+#hub-form[data-v1] .hf-field {container-type:inline-size}
+#hub-form[data-v1] .sh-value {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem .55rem;
+  align-items:flex-start;
+  min-width:0;
+}
+#hub-form[data-v1] .hf-field>.sh-value {margin:.5rem 0}
+#hub-form[data-v1] .row:has(>.sh-value) {flex-wrap:wrap;align-items:flex-start;row-gap:.35rem}
+#hub-form[data-v1] .row:has(>.sh-value)>button {order:-1}
+#hub-form[data-v1] .row>.sh-value {display:contents}
+#hub-form[data-v1] .sh-value>[data-value] {flex:999 1 10rem;width:0}
+#hub-form[data-v1] .sh-quotes {
+  display:flex;
+  flex:1 1 auto;
+  flex-wrap:wrap;
+  align-items:center;
+  min-width:0;
+  max-width:100%;
+  min-height:2.5rem;
+  gap:.25rem;
+  font-size:.84rem;
+  line-height:1.35;
+}
+#hub-form[data-v1] .list+.sh-quotes {margin:.4rem 0}
+#hub-form[data-v1] .sh-label {color:var(--muted);margin-inline-end:.1rem}
+#hub-form[data-v1] .sh-quotes label {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.22rem;
+  min-height:2.1rem;
+  padding:.2rem .3rem;
+  border-radius:.37rem;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--body-copy);
+  cursor:pointer;
+}
+#hub-form[data-v1] .sh-quotes label:hover,
+#hub-form[data-v1] .sh-info summary:hover {border-color:var(--blue)}
+#hub-form[data-v1] .sh-quotes label:has(:checked) {
+  background:var(--selected);
+  color:var(--blue-dark);
+  border-color:var(--blue);
+}
+#hub-form[data-v1] .sh-quotes input[type=radio] {width:.8rem;height:.8rem;margin:0;flex:none;cursor:pointer}
+#hub-form[data-v1] .sh-quotes label:has(:focus-visible) {outline:2px solid var(--blue);outline-offset:1px}
+#hub-form[data-v1] .sh-quotes input:focus-visible {outline:none}
+#hub-form[data-v1] .sh-info {margin:0}
+#hub-form[data-v1] .sh-info summary {
+  display:grid;
+  place-items:center;
+  list-style:none;
+  width:1.75rem;
+  height:1.75rem;
+  margin:0;
+  border:1px solid var(--line);
+  border-radius:50%;
+  font-weight:650;
+  line-height:1;
+  color:var(--blue);
+}
+#hub-form[data-v1] .sh-info summary::-webkit-details-marker {display:none}
+#hub-form[data-v1] .sh-info[open] {flex-basis:100%}
+#hub-form[data-v1] .sh-info[open] summary {background:var(--selected);border-color:var(--blue)}
+#hub-form[data-v1] .sh-info p {
+  margin:.35rem 0;
+  padding:.5rem .7rem;
+  border-inline-start:.16rem solid var(--blue);
+  background:var(--surface-quiet);
+  color:var(--body-copy);
+  white-space:pre-line;
+  font-size:.89rem;
+  line-height:1.55;
+}
+@media(max-width:53rem) {
+  #hub-form[data-v1] #shell-command {font-size:1rem}
+  #hub-form[data-v1] .sh-quotes {flex-basis:100%}
+  #hub-form[data-v1] .sh-quotes label {min-height:2.5rem}
+  #hub-form[data-v1] .sh-info summary {width:2rem;height:2rem}
+}
+@container(max-width:28rem) {
+  #hub-form[data-v1] .sh-value>[data-value] {flex-basis:0}
+  #hub-form[data-v1] .sh-quotes {
+    flex-basis:100%;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    column-gap:.2rem;
+  }
+  #hub-form[data-v1] .sh-label {grid-area:1 / 1 / 2 / 4;align-self:start;line-height:2rem}
+  #hub-form[data-v1] .sh-info {grid-area:1 / 1 / 2 / -1;min-width:0}
+  #hub-form[data-v1] .sh-info summary {margin-inline-start:auto}
+  #hub-form[data-v1] .sh-quotes label {
+    grid-row:2;
+    flex-direction:column;
+    text-align:center;
+    font-size:.8rem;
+    padding:.33rem .08rem;
+  }
+}
+#hub-form[data-v1] .hf-terminal [hidden],
+#hub-form[data-v1] .hf-field [hidden] {display:none}
+
+/* Keep the hidden clipboard action out of layout even on engines which
+   retain client rects for content-visibility on closed details elements. */
+#hub-form[data-v1] #shell-advanced:not([open]) > :not(summary) {display:none}
+#hub-form[data-v1] .row>.sh-value>.sh-quotes {margin-inline-start:.25rem}
+#hub-form[data-v1] #shell-command {font-variant-ligatures:none}
+#hub-form[data-v1] .hf-field textarea+.sh-quotes {margin-top:.5rem}
+
+/* A compact, task-local mode selector. The result badge is independent. */
+#hub-form[data-v1] .he-mode {margin:.25rem 0 1rem;min-width:0}
+#hub-form[data-v1] .he-options {display:inline-flex;border-radius:.55rem;background:var(--surface-quiet);border:1px solid var(--line);padding:.2rem;gap:.22rem;max-width:100%}
+#hub-form[data-v1] .he-options button {border:1px solid transparent;background:transparent;color:var(--body-copy);font-weight:560;padding:.4rem .9rem;min-height:2.3rem;border-radius:.4rem}
+#hub-form[data-v1] .he-options [aria-pressed=true] {background:var(--surface);color:var(--blue-dark);border-color:var(--line);box-shadow:0 1px 3px #173a5012;font-weight:680}
+#hub-form[data-v1] .he-options button:hover {color:var(--blue);border-color:var(--blue)}
+#hub-form[data-v1] .he-hint {font-size:.89rem;line-height:1.5;color:var(--muted);margin:.45rem 0 0}
+#hub-form[data-v1] .he-confirm {border-inline-start:.2rem solid var(--copper);padding:.35rem .7rem;margin-top:.6rem;background:var(--surface-quiet);overflow-wrap:anywhere}
+#hub-form[data-v1] .he-confirm p {font-size:.93rem;margin:0 0 .5rem}
+#hub-form[data-v1] .he-confirm button {margin:.2rem .5rem .2rem 0}
+#hub-form[data-v1] .he-reference-only {font-size:.89rem;color:var(--copper-dark);margin:.2rem 0 .5rem}
+#hub-form[data-v1] .he-reference-only[hidden] {display:none}
+#hub-form[data-v1] [data-switch=clear] {color:var(--hf-warn)}
+#hub-form[data-v1] .hf-upgrade {justify-self:start;color:var(--blue)}
+#hub-form[data-v1] #hf-advanced {border-top:1px solid var(--line);padding-top:.75rem}
+#hub-form[data-v1] [data-outside=true] .hf-role {color:var(--copper-dark)}
+#hub-form[data-v1] .he-code {margin:.17rem 0 0;overflow-wrap:anywhere}
+#hub-form[data-v1] .he-code summary {font-size:.8rem;font-weight:480;color:var(--muted);width:fit-content}
+#hub-form[data-v1] .hf-problems li {margin-bottom:.7rem;line-height:1.55}
+#hub-form[data-v1] .hf-problems li::marker {font-size:.8em}
+#hub-form[data-v1] .hf-problems .hf-jump {margin-right:.28rem}
+#hub-form[data-v1] .hf-terminal {overflow-wrap:anywhere}
+#hub-form[data-v1] #status .hf-scope {margin:0}
+#hub-form[data-v1] #status p.hf-scope {margin:.75rem 0}
+#hub-form[data-v1] .hf-fields .hf-field .hf-field-head h4 {margin:0;color:var(--ink)}
+#hub-form[data-v1] .hf-field-head {align-items:center}
+#hub-form[data-v1] .hf-field-state {font-size:.88rem}
+@media(max-width:35rem){
+  #hub-form[data-v1] .he-options {width:100%;box-sizing:border-box}
+  #hub-form[data-v1] .he-options button {flex:1 1 0;padding:.35rem;min-height:2.6rem}
+}

@@ -1,0 +1,86 @@
+/* Preserve the original dark transit map in both layouts. This layer gives the
+   embedded viewer its own header, readable route keys and compact annotation. */
+.wm-block{min-width:0;margin:1.5rem 0 1.75rem}
+.wm-heading,.wm-identity,.wm-toolbar,.wm-block .metro-key{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.wm-heading,.wm-identity{justify-content:space-between}
+.wm-block .wm-heading h2{margin:0;font-size:1.32rem}
+.wm-expand{font-weight:650;font-size:.96rem;text-underline-offset:.18em}
+.wm-block .metro-sheet{margin:.65rem 0 0;background:#142737;padding:clamp(.75rem,1.7vw,1.35rem)}
+.wm-identity{border-bottom:1px solid var(--border);padding-bottom:.72rem}
+.wm-identity strong{font-size:clamp(1rem,2vw,1.3rem);color:var(--paper);line-height:1.35}
+.wm-identity span,.wm-legend{font-size:.93rem;line-height:1.5;color:var(--soft)}
+.wm-block nav.metro-key,.fm .wm-block nav.metro-key{margin:.8rem 0 .22rem;font-size:.95rem;color:var(--paper);gap:.45rem}
+.wm-block .metro-key a{display:inline-flex;align-items:center;gap:.45rem;padding:.37rem .72rem;border:1px solid var(--border);border-radius:1.2rem;color:var(--paper);background:transparent;text-decoration:none;line-height:1.4}
+.wm-block .metro-key a[aria-current=true]{background:#e8f2f9;border-color:#e8f2f9;color:#132736;font-weight:700}
+.wm-block .metro-key a i{display:block;width:1.1rem;height:.23rem;background:var(--rail);border-radius:4px}
+.wm-block .metro-key a:focus-visible,.wm-block .wm-toolbar button:focus-visible,.wm-caption a:focus-visible{outline:3px solid #b1e4ff;outline-offset:2px}
+.wm-block .metro-key a:hover,.wm-block .wm-toolbar button:not(:disabled):hover{border-color:#b1d7ea}
+.wm-block .metro-viewport{margin:.35rem 0}
+.wm-legend{padding:.5rem 0 .1rem}
+.wm-block .wm-toolbar button{font:inherit;font-size:.9rem;font-weight:650;padding:.4rem .64rem;border:1px solid var(--border);border-radius:.42rem;background:var(--zone);color:var(--paper);cursor:pointer}
+.wm-toolbar{margin-top:.75rem;gap:.45rem}.wm-toolbar button:disabled{opacity:.5;cursor:default}
+.wm-caption{border-top:1px solid var(--border);margin-top:.75rem;padding:.75rem 0 .1rem}
+.wm-caption strong{color:var(--paper);font-size:1.02rem}
+.wm-caption p{margin:.3rem 0;line-height:1.5;color:var(--soft)}
+.wm-block .wm-caption a{color:#a5e8fa;font-size:.93rem;text-underline-offset:.2em}
+.wm-block [hidden]{display:none!important}
+.metro-plane .metro-station text{pointer-events:auto}
+@media(max-width:54rem){.wm-block .metro-plane[data-metro-plane=compact]{max-width:27rem}}
+@media(max-width:33rem){.wm-block .wm-heading h2{font-size:1.17rem}.wm-block nav.metro-key a{min-height:2.65rem}.wm-toolbar button{min-height:2.65rem}.wm-expand{min-height:2.65rem;display:inline-flex;align-items:center}}
+@media(prefers-reduced-motion:reduce){.wm-block *{animation:none!important;transition:none!important}}
+
+/* A native figure on the same surface as the version record, not a dark display
+   inside a light page. The canonical palette switch owns neutral colours. */
+.wm-block .metro-sheet {
+  --board:var(--surface); --zone:var(--surface-quiet); --border:var(--line);
+  --paper:var(--ink); --soft:var(--muted);
+  --reader-trunk:#667789; --reader-rail-0:#19766c; --reader-rail-1:#a25e26;
+  --reader-rail-2:#77568e; --reader-rail-3:#376bac; --reader-rail-4:#757027; --reader-rail-5:#9c4f71;
+  color:var(--ink); background:var(--surface); box-shadow:none; border:1px solid var(--line);
+  border-radius:.72rem; padding:clamp(.85rem,1.8vw,1.35rem); margin-inline:0;
+}
+html[data-palette=dark] .wm-block .metro-sheet {
+  --reader-trunk:#a3afbd; --reader-rail-0:#79c7b6; --reader-rail-1:#e1aa76;
+  --reader-rail-2:#c3a6d9; --reader-rail-3:#91b8e8; --reader-rail-4:#c4bf79; --reader-rail-5:#e5a3bb;
+}
+.wm-block .metro-sheet .rt-0{--rail:var(--reader-rail-0)}.wm-block .metro-sheet .rt-1{--rail:var(--reader-rail-1)}
+.wm-block .metro-sheet .rt-2{--rail:var(--reader-rail-2)}.wm-block .metro-sheet .rt-3{--rail:var(--reader-rail-3)}
+.wm-block .metro-sheet .rt-4{--rail:var(--reader-rail-4)}.wm-block .metro-sheet .rt-5{--rail:var(--reader-rail-5)}
+.wm-block .wm-identity{border-bottom:0;padding-bottom:.08rem}
+.wm-block .wm-identity strong{font-size:clamp(1.05rem,1.65vw,1.3rem)}
+.wm-block .metro-viewport {padding:.42rem 0}
+.wm-block .metro-zone rect{fill:var(--surface-quiet);stroke:none}
+.wm-block .metro-zone-name {font-size:14px;fill:var(--muted);stroke:none}
+.wm-block .metro-track {stroke-width:2.65}
+.wm-block .metro-edge[data-supplement=true] .metro-track {stroke-width:1.7;stroke-dasharray:4 5}
+.wm-block .metro-track.is-muted {opacity:.12}
+.wm-block .metro-edge:has(.metro-track:not(.is-muted)) .metro-track.is-muted{visibility:hidden}
+.wm-block:has([data-metro-route=all][aria-current=true]) .metro-edge[data-shared=true] .metro-track {
+  stroke:var(--reader-trunk)
+}
+.wm-block .metro-direction{stroke:var(--reader-trunk);stroke-width:1.5;opacity:.86}
+.wm-block .metro-stop{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}
+.wm-block .reader-subflow-core{fill:var(--ink);pointer-events:none}
+.wm-block .metro-station text{font-weight:600;stroke:var(--surface);stroke-width:3.4;fill:var(--ink)}
+.wm-block .metro-station.is-current .metro-stop,.wm-block .metro-station:hover .metro-stop{fill:var(--ink)}
+.wm-block .metro-station.is-current .metro-halo,.wm-block .metro-station:focus-visible .metro-halo{stroke:var(--blue)}
+.wm-block .metro-travel{stroke:var(--ink);stroke-width:3.1}
+.wm-block .metro-key a,.fm .wm-block .metro-key a{color:var(--body-copy);border-color:transparent;border-radius:.4rem}
+.wm-block .metro-key a[aria-current=true],.fm .wm-block .metro-key a[aria-current=true] {
+  background:var(--surface-quiet);border-color:var(--line);color:var(--ink)
+}
+.wm-block .metro-key a:hover,.fm .wm-block .metro-key a:hover,.wm-block .wm-toolbar button:not(:disabled):hover{
+  border-color:var(--muted);color:var(--ink)
+}
+.wm-block .wm-legend{border-top:1px solid var(--line);padding-top:.65rem}
+.wm-block .wm-caption a{color:var(--blue)}
+.wm-block .metro-key a:focus-visible,.wm-block .wm-toolbar button:focus-visible,.wm-block .wm-caption a:focus-visible{
+  outline-color:var(--blue)
+}
+@media (forced-colors:active){
+  .wm-block .metro-zone rect{fill:Canvas;stroke:GrayText}
+  .wm-block .metro-station text,.wm-block .metro-zone-name{fill:CanvasText;stroke:Canvas}
+  .wm-block .metro-edge .metro-track,.wm-block:has([data-metro-route=all][aria-current=true]) .metro-edge[data-shared=true] .metro-track,.wm-block .metro-direction{stroke:CanvasText}
+  .wm-block .metro-stop{fill:Canvas;stroke:CanvasText}.wm-block .metro-travel{display:none!important}
+  .wm-block .metro-station.is-current .metro-halo,.wm-block .metro-station:focus-visible .metro-halo{stroke:Highlight}
+}

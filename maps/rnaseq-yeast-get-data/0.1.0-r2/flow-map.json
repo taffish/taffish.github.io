@@ -1,0 +1,362 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-yeast-get-data",
+  "version": "0.1.0-r2",
+  "repository": "taffish/rnaseq-yeast-get-data",
+  "commit": "554d2e15e21d45a6971ef8e7a5737c4f3f9cc47d",
+  "title": {
+    "zh": "准备酵母 RNA-seq 教学数据",
+    "en": "Prepare yeast RNA-seq teaching data"
+  },
+  "intro": {
+    "zh": "本图追踪三种典型用途：只查看计划、获取作者计数、获取抽样 reads。参考序列、基因集和全量准备也是本版的独立模式，这里不展开。",
+    "en": "Follow three example tasks: inspect the plan, obtain author counts or obtain sampled reads. This release also supports reference, gene-set and all stages, not expanded here."
+  },
+  "nodes": [
+    {
+      "id": "selection",
+      "kind": "input",
+      "label": {
+        "zh": "内置样本选择",
+        "en": "Built-in sample selection"
+      },
+      "detail": {
+        "zh": "该版随脚本指定 WT 与 snf2_KO 的酵母样本及顺序。",
+        "en": "The release carries a fixed selection and ordering of yeast WT and snf2_KO samples."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            325,
+            354
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1932,
+            1939
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "kind": "output",
+      "label": {
+        "zh": "下载计划",
+        "en": "Download plan"
+      },
+      "detail": {
+        "zh": "--stage plan 写出 download-plan.md，不执行网络下载。",
+        "en": "--stage plan writes download-plan.md without a network download."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            440,
+            459
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1932,
+            1947
+          ]
+        }
+      ]
+    },
+    {
+      "id": "counts",
+      "kind": "stage",
+      "label": {
+        "zh": "选取作者计数文件",
+        "en": "Select author count files"
+      },
+      "detail": {
+        "zh": "取得 WT 与 Snf2 的计数档案，按预定样本标识选取计数表，不从本流程生成的 FASTQ 重新比对计数。",
+        "en": "Fetch the WT and Snf2 count archives and select the matching count tables; the sampled FASTQs are not realigned or recounted."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            833,
+            854
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            947,
+            974
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1949,
+            1954
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matrix",
+      "kind": "output",
+      "label": {
+        "zh": "样本计数矩阵",
+        "en": "Sample count matrix"
+      },
+      "detail": {
+        "zh": "按样本顺序整理作者的计数文件，生成以基因为行的矩阵。",
+        "en": "Merge the selected author count files into a gene-by-sample matrix in the specified sample order."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            999,
+            1029
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1038,
+            1055
+          ]
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "kind": "stage",
+      "label": {
+        "zh": "定位公共 reads",
+        "en": "Resolve public read sources"
+      },
+      "detail": {
+        "zh": "按选中样本关联 ENA lane 和来源记录；若没有需要的已有表，FASTQ 阶段会先获取元数据。",
+        "en": "Resolve ENA lanes and source records for selected samples; the FASTQ stage obtains metadata first when the requisite table is missing."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            705,
+            721
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1577,
+            1597
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "kind": "stage",
+      "label": {
+        "zh": "合并并抽样 reads",
+        "en": "Merge and sample reads"
+      },
+      "detail": {
+        "zh": "对一个样本合并各 lane；生成新抽样文件时使用指定种子、目标读段数和 SeqKit。",
+        "en": "Combine lanes per sample. For a new sample file, SeqKit uses the chosen seed and target read count."
+      },
+      "refs": [
+        {
+          "app": "seqkit",
+          "version": "2.13.0-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1858,
+            1884
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1894,
+            1904
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fastqs",
+      "kind": "output",
+      "label": {
+        "zh": "单样本 FASTQ 与清单",
+        "en": "Sample FASTQs and manifest"
+      },
+      "detail": {
+        "zh": "每个处理的样本对应一个 .fq.gz 和生成记录；已有 FASTQ 时输出读段统计。",
+        "en": "Each processed sample has a .fq.gz and a manifest entry; when FASTQs are present the flow also produces read statistics."
+      },
+      "refs": [
+        {
+          "app": "seqkit",
+          "version": "2.13.0-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1605,
+            1624
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1843,
+            1849
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            1900,
+            1911
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "plan-only",
+      "label": {
+        "zh": "仅查看计划",
+        "en": "Inspect the plan"
+      },
+      "note": {
+        "zh": "--stage plan 不下载数据。",
+        "en": "--stage plan performs no data download."
+      },
+      "stops": [
+        "selection",
+        "plan"
+      ]
+    },
+    {
+      "id": "count-data",
+      "label": {
+        "zh": "获取计数矩阵",
+        "en": "Obtain the count matrix"
+      },
+      "note": {
+        "zh": "--stage counts 会先取元数据；矩阵的数值来自作者计数档案，而非 ENA reads。",
+        "en": "--stage counts also runs the metadata stage; the matrix values come from the author count archives, not ENA reads."
+      },
+      "stops": [
+        "selection",
+        "counts",
+        "matrix"
+      ]
+    },
+    {
+      "id": "read-data",
+      "label": {
+        "zh": "获取抽样 FASTQ",
+        "en": "Obtain sampled FASTQs"
+      },
+      "note": {
+        "zh": "--stage fastq 复用或生成所需的来源表，然后按样本处理；--limit-samples 可缩小本次范围。",
+        "en": "--stage fastq reuses or builds the source table, then processes each selected sample; --limit-samples can narrow this run."
+      },
+      "stops": [
+        "selection",
+        "metadata",
+        "sample",
+        "fastqs"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "selection",
+      "to": "plan",
+      "label": {
+        "zh": "预定样本与下载安排",
+        "en": "Planned samples and downloads"
+      },
+      "routes": [
+        "plan-only"
+      ]
+    },
+    {
+      "from": "selection",
+      "to": "counts",
+      "label": {
+        "zh": "要匹配的样本标识",
+        "en": "Sample identifiers to match"
+      },
+      "routes": [
+        "count-data"
+      ]
+    },
+    {
+      "from": "counts",
+      "to": "matrix",
+      "label": {
+        "zh": "已选计数表",
+        "en": "Selected count tables"
+      },
+      "routes": [
+        "count-data"
+      ]
+    },
+    {
+      "from": "selection",
+      "to": "metadata",
+      "label": {
+        "zh": "酵母项目的样本标识",
+        "en": "Yeast project sample IDs"
+      },
+      "routes": [
+        "read-data"
+      ]
+    },
+    {
+      "from": "metadata",
+      "to": "sample",
+      "label": {
+        "zh": "样本与 lane 下载记录",
+        "en": "Sample-to-lane download records"
+      },
+      "routes": [
+        "read-data"
+      ]
+    },
+    {
+      "from": "sample",
+      "to": "fastqs",
+      "label": {
+        "zh": "逐样本抽样 reads",
+        "en": "Subsampled reads per sample"
+      },
+      "routes": [
+        "read-data"
+      ]
+    }
+  ]
+}

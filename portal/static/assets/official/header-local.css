@@ -1,0 +1,12 @@
+/* Footer and dictionary typography do not participate in the official mobile menu. */
+.site-header, .resource-links, .site-header *, .resource-links * {box-sizing:border-box;}
+.site-header img {display:block;max-width:100%;}
+.site-header button:focus-visible, .site-header a:focus-visible, .resource-links a:focus-visible {
+  outline:3px solid var(--blue);outline-offset:3px;
+}
+.site-header [hidden], .definition-text [hidden] {display:none !important;}
+@media (max-width:1040px) {
+  /* With JS disabled the original mobile nav stays visible rather than collapsing.
+     Do not let its extra row cover the anchor the reader followed. */
+  .site-header:not([data-navigation-ready]) {position:relative;}
+}

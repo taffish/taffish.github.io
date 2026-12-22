@@ -1,0 +1,332 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "ngs-qc-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/ngs-qc-flow",
+  "commit": "7521db5229ddcfa28a286bf4096f4788b7d350aa",
+  "title": {
+    "zh": "从 FASTQ 到质控报告",
+    "en": "From FASTQ reads to a QC report"
+  },
+  "intro": {
+    "zh": "从同一批原始 FASTQ 出发，比较只看原始质量与加入清洗后复查的两条路线。箭头说明数据去向，不表示后台正在执行。",
+    "en": "Follow the same raw reads through baseline QC or add cleaning and a second QC pass. Arrows show data dependencies, not a live run."
+  },
+  "nodes": [
+    {
+      "id": "reads",
+      "label": {
+        "zh": "原始 FASTQ",
+        "en": "Raw FASTQ reads"
+      },
+      "detail": {
+        "zh": "用样本表或单样本参数提供 read1，双端数据另给 read2。两种输入先整理为同一份文件清单。",
+        "en": "Provide read1 and, for paired-end data, read2 in a sample sheet or as single-sample arguments. Both become the same input list."
+      },
+      "kind": "input",
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            388,
+            418
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            428,
+            461
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raw-qc",
+      "label": {
+        "zh": "检查原始 reads",
+        "en": "Assess raw reads"
+      },
+      "detail": {
+        "zh": "SeqKit 汇总长度与数量等统计；FastQC 按样本检查原始 FASTQ。二者都直接读取原始数据。",
+        "en": "SeqKit summarizes the raw reads and FastQC assesses their quality per sample. Both read the original FASTQ files."
+      },
+      "kind": "stage",
+      "refs": [
+        {
+          "app": "seqkit",
+          "version": "2.13.0-r2"
+        },
+        {
+          "app": "fastqc",
+          "version": "0.12.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            463,
+            482
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            485,
+            506
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fastp",
+      "label": {
+        "zh": "按样本清洗",
+        "en": "Clean each sample"
+      },
+      "detail": {
+        "zh": "仅在启用 --clean 时使用 fastp。它读取原始 FASTQ，输出清洗后的 reads，以及每个样本的 HTML 和 JSON 报告。",
+        "en": "With --clean, fastp reads the original FASTQ files and writes cleaned reads and per-sample HTML and JSON reports."
+      },
+      "kind": "stage",
+      "refs": [
+        {
+          "app": "fastp",
+          "version": "1.3.3-r3"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            512,
+            519
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            533,
+            571
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clean-qc",
+      "label": {
+        "zh": "复查清洗后的 reads",
+        "en": "Assess cleaned reads"
+      },
+      "detail": {
+        "zh": "对 fastp 输出的 FASTQ 再运行 SeqKit 和 FastQC，保留与原始质量结果的对照。",
+        "en": "SeqKit and FastQC assess the new FASTQ files so their results can be compared with baseline QC."
+      },
+      "kind": "stage",
+      "refs": [
+        {
+          "app": "seqkit",
+          "version": "2.13.0-r2"
+        },
+        {
+          "app": "fastqc",
+          "version": "0.12.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            573,
+            594
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            595,
+            621
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "label": {
+        "zh": "汇总样本报告",
+        "en": "Aggregate QC results"
+      },
+      "detail": {
+        "zh": "MultiQC 扫描本次的结果目录，生成项目级报告；未启用清洗时，该目录没有清洗分支的结果。",
+        "en": "MultiQC scans the results directory for this run and writes a project-wide report. The baseline route has no cleaning results."
+      },
+      "kind": "stage",
+      "refs": [
+        {
+          "app": "multiqc",
+          "version": "1.35-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            626,
+            636
+          ]
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "label": {
+        "zh": "打开质控总报告",
+        "en": "Read the QC report"
+      },
+      "detail": {
+        "zh": "从 04_reports/ngs_qc_report.html 阅读汇总，并查看各样本的 FastQC 报告；启用清洗时还有 fastp 和清洗后 FastQC 报告。",
+        "en": "Start with 04_reports/ngs_qc_report.html and the per-sample FastQC reports. Cleaning also produces fastp and post-cleaning FastQC reports."
+      },
+      "kind": "output",
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            726,
+            736
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            807,
+            821
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "raw",
+      "label": {
+        "zh": "只做原始质控",
+        "en": "Raw QC only"
+      },
+      "note": {
+        "zh": "默认路线：不清洗，也不生成清洗后的 FASTQ。",
+        "en": "The default route does not clean reads or produce cleaned FASTQ files."
+      },
+      "stops": [
+        "reads",
+        "raw-qc",
+        "summary",
+        "report"
+      ]
+    },
+    {
+      "id": "clean",
+      "label": {
+        "zh": "原始质控＋清洗后复查",
+        "en": "QC, clean and reassess"
+      },
+      "note": {
+        "zh": "加 --clean 后保留原始质控。fastp 的输入仍是原始 reads，不是 FastQC 报告。",
+        "en": "With --clean, baseline QC is retained. fastp consumes the original reads, not the FastQC reports."
+      },
+      "stops": [
+        "reads",
+        "raw-qc",
+        "fastp",
+        "clean-qc",
+        "summary",
+        "report"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "reads",
+      "to": "raw-qc",
+      "label": {
+        "zh": "原始 FASTQ",
+        "en": "Raw FASTQ"
+      },
+      "routes": [
+        "raw",
+        "clean"
+      ]
+    },
+    {
+      "from": "reads",
+      "to": "fastp",
+      "label": {
+        "zh": "同一批原始 reads",
+        "en": "Same raw reads"
+      },
+      "routes": [
+        "clean"
+      ]
+    },
+    {
+      "from": "fastp",
+      "to": "clean-qc",
+      "label": {
+        "zh": "清洗后的 FASTQ",
+        "en": "Cleaned FASTQ"
+      },
+      "routes": [
+        "clean"
+      ]
+    },
+    {
+      "from": "raw-qc",
+      "to": "summary",
+      "label": {
+        "zh": "原始质控结果目录",
+        "en": "Raw QC results"
+      },
+      "routes": [
+        "raw",
+        "clean"
+      ]
+    },
+    {
+      "from": "fastp",
+      "to": "summary",
+      "label": {
+        "zh": "fastp 报告",
+        "en": "fastp reports"
+      },
+      "routes": [
+        "clean"
+      ]
+    },
+    {
+      "from": "clean-qc",
+      "to": "summary",
+      "label": {
+        "zh": "清洗后质控结果目录",
+        "en": "Post-cleaning QC results"
+      },
+      "routes": [
+        "clean"
+      ]
+    },
+    {
+      "from": "summary",
+      "to": "report",
+      "label": {
+        "zh": "MultiQC 项目报告",
+        "en": "MultiQC project report"
+      },
+      "routes": [
+        "raw",
+        "clean"
+      ]
+    }
+  ]
+}

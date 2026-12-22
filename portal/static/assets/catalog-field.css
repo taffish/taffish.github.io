@@ -1,0 +1,55 @@
+/* Registry and reference: identifiers first, explanatory prose directly below. */
+.p-portal .fg-recent{margin-top:2.5rem}
+.fg-recent .p-releases{margin-block:.65rem 0}
+.fg-recent .p-releases li{padding:.85rem 0;align-items:baseline}
+.fg-recent .p-releases strong{color:var(--ink);font-size:1.1rem}
+.fg-recent .p-releases code{margin-inline-start:.25rem}
+.fg-recent .p-releases p{margin:.25rem 0 0;line-height:1.5;font-size:1rem;color:var(--body-copy)}
+.fg-recent .p-releases time{flex:none}
+.fg-repos.p-app-list{display:block;border-block:1px solid var(--line)}
+.fg-repos .p-app{display:grid;grid-template-columns:minmax(12rem,1.65fr) minmax(20rem,1fr);align-items:center;gap:1.5rem;padding:1rem .25rem;background:none;border:0;border-radius:0}
+.fg-repos .p-app[hidden]{display:none}
+.fg-repos .p-app+.p-app{border-top:1px solid var(--line)}
+.fg-repos .p-app-name h2{margin:0;font-size:1.2rem;letter-spacing:-.025em}
+.fg-repos .p-type{font:600 .85rem/1.35 system-ui,sans-serif;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:.1rem .4rem}
+.fg-repos .p-flow{color:var(--accent)}
+.fg-repos .p-app .p-description{font-size:1rem;line-height:1.5;margin:.28rem 0 0;color:var(--body-copy)}
+.fg-app-metrics{display:grid;grid-template-columns:minmax(8rem,1.55fr) minmax(4rem,.75fr) minmax(6.2rem,1fr);gap:.65rem;margin:0}
+.fg-app-metrics dt{color:var(--muted);font-size:.875rem;line-height:1.35}
+.fg-app-metrics dd{margin:.2rem 0 0;color:var(--ink);font-size:1rem;font-variant-numeric:tabular-nums}
+.fg-app-metrics dd a{text-decoration:underline;text-underline-offset:.17em}
+.fg-app-metrics dd code{font-size:.94rem}
+.rd #ref-results .fg-word{padding:1rem 0 .9rem}
+.rd #ref-results .fg-word h2{margin:0;line-height:1.3}
+.rd #ref-results .fg-word h2 code,.term-title .fg-cmd-title code{font-size:1.14rem;font-weight:680;letter-spacing:-.025em;color:var(--ink);background:none;padding:0;border:0;overflow-wrap:anywhere}
+.rd #ref-results .fg-word h2 a,.fg-word .rd-fields a{text-decoration:none}
+.rd #ref-results .fg-word :is(h2,h3) a:hover{text-decoration:underline;text-underline-offset:.15em}
+.fg-word-tags{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .7rem;margin:.3rem 0}
+.fg-word-tags span,.fg-word .fg-none{font-size:.875rem;color:var(--muted)}
+.fg-word-tags .dx-badge{margin:0;color:var(--body-copy);border-color:var(--line);background:var(--quiet)}
+.rd .fg-word .fg-gloss,.term-doc .dx-identity .fg-gloss{font-size:1rem;line-height:1.5;color:var(--body-copy);margin:.35rem 0 .5rem}
+.fg-word .rd-fields li{padding:.42rem .1rem .45rem}
+.rd #ref-results .fg-word .rd-fields h3{font-size:1rem;line-height:1.4;margin:0}
+.rd #ref-results .fg-word .rd-fields h3 code{font-size:1rem;font-weight:650;color:var(--ink)}
+.rd .fg-word .rd-fields li a{display:inline-block;padding:.18rem 0}
+.rd .fg-word .rd-fields p{margin:0;font-size:.94rem;color:var(--body-copy);overflow-wrap:anywhere}
+.term-title .fg-cmd-title code{font-size:clamp(1.6rem,3.2vw,2.65rem);line-height:1.16}
+.parameter-entry>summary .fg-field-heading{display:inline-block;vertical-align:top;max-width:calc(100% - 1.75rem);margin:0;font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+.parameter-entry>summary .fg-field-heading code{font-size:1.03rem;font-weight:650;color:var(--ink)}
+.parameter-entry>summary .fg-field-label{display:block;margin:.06rem 0 0;color:var(--body-copy);font:normal .95rem/1.5 system-ui,sans-serif}
+@media(max-width:52rem){
+  .fg-repos .p-app{grid-template-columns:1fr;gap:.55rem;padding:.95rem .1rem}
+  .fg-app-metrics{display:flex;gap:.35rem 1.12rem;flex-wrap:wrap}
+  .fg-app-metrics dt,.fg-app-metrics dd{display:inline;font-size:.875rem}
+  .fg-app-metrics dt{margin-inline-end:.35em}
+}
+@media(max-width:36rem){
+  .fg-recent .p-releases li{display:grid;gap:.15rem;align-items:start}
+  .fg-recent .p-releases li time{font-size:.875rem}
+  .rd .rd-toolbar{grid-template-columns:minmax(0,1fr) auto}
+  .rd .rd-toolbar nav{grid-column:1/-1;grid-row:1;flex-wrap:wrap}
+  .rd .rd-toolbar [data-ref-filter]{grid-column:1;grid-row:2}
+  .rd .rd-toolbar .rd-back{grid-column:2;grid-row:2;font-size:.875rem}
+  .rd .rd-toolbar [data-manual-query]{min-width:0;flex:1}
+  .rd .rd-toolbar [data-ref-clear]{flex:none;white-space:nowrap}
+}

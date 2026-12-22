@@ -1,0 +1,295 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-expression-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-expression-flow",
+  "commit": "919b315ad3a21068c2b6aacc3afada85b4199efd",
+  "title": {
+    "zh": "从样本 reads 到两种表达矩阵",
+    "en": "From sample reads to two expression matrix levels"
+  },
+  "intro": {
+    "zh": "同一次运行产生转录本与基因两类结果。下面两条是阅读路线，不是二选一的执行开关。QC 汇总未单列。",
+    "en": "A single run produces both transcript- and gene-level outputs. The routes follow products, not mutually exclusive execution modes. The QC summary is not diagrammed."
+  },
+  "nodes": [
+    {
+      "id": "samples",
+      "kind": "input",
+      "label": {
+        "zh": "样本表与 FASTQ",
+        "en": "Sample sheet and FASTQs"
+      },
+      "detail": {
+        "zh": "按样本取得单端或双端 reads；若启用 --trim，使用 fastp 清洗后的文件。",
+        "en": "Reads are taken per sample; when --trim is enabled, fastp supplies cleaned reads."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            259,
+            294
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            383,
+            405
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            423,
+            438
+          ]
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "kind": "input",
+      "label": {
+        "zh": "已有的 Salmon 索引",
+        "en": "Existing Salmon index"
+      },
+      "detail": {
+        "zh": "--index 指向准备好的索引目录，要求含非空的 info.json。",
+        "en": "--index names a prepared index directory with a nonempty info.json."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            168,
+            175
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quant",
+      "kind": "stage",
+      "label": {
+        "zh": "Salmon 逐样本定量",
+        "en": "Quantify with Salmon"
+      },
+      "detail": {
+        "zh": "对每个样本输出 quant.sf。后续两种矩阵使用同一批定量结果。",
+        "en": "Produce one quant.sf per sample. Both matrix levels use these quantifications."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            441,
+            461
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            472,
+            489
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "kind": "input",
+      "label": {
+        "zh": "tx2gene 对照表",
+        "en": "Transcript-to-gene mapping"
+      },
+      "detail": {
+        "zh": "这是本版的必需输入。tximport 根据它汇总基因结果；转录本 quantmerge 不使用这张表。",
+        "en": "This input is required by the flow. tximport uses it for genes; transcript quantmerge does not consume the table."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            168,
+            175
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            490,
+            499
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genes",
+      "kind": "output",
+      "label": {
+        "zh": "基因计数、TPM 与长度",
+        "en": "Gene counts, TPM and length"
+      },
+      "detail": {
+        "zh": "tximport 结合 quant.sf 清单和映射，输出三个基因矩阵。",
+        "en": "tximport combines the quantification list with the mapping to yield three gene matrices."
+      },
+      "refs": [
+        {
+          "app": "bioconductor-rnaseq",
+          "version": "3.23-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            490,
+            509
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tx",
+      "kind": "output",
+      "label": {
+        "zh": "转录本计数与 TPM",
+        "en": "Transcript counts and TPM"
+      },
+      "detail": {
+        "zh": "Salmon quantmerge 按样本汇集 NumReads 与 TPM，整理成转录本矩阵。",
+        "en": "Salmon quantmerge combines NumReads and TPM across samples in transcript matrices."
+      },
+      "refs": [
+        {
+          "app": "salmon",
+          "version": "1.11.4-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            511,
+            542
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            548,
+            572
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "gene",
+      "label": {
+        "zh": "追踪基因结果",
+        "en": "Follow gene-level results"
+      },
+      "note": {
+        "zh": "从同一批样本定量结果沿 tx2gene 映射查看基因矩阵。",
+        "en": "Follow per-sample estimates through the mapping to gene matrices."
+      },
+      "stops": [
+        "samples",
+        "index",
+        "quant",
+        "map",
+        "genes"
+      ]
+    },
+    {
+      "id": "transcript",
+      "label": {
+        "zh": "追踪转录本结果",
+        "en": "Follow transcript-level results"
+      },
+      "note": {
+        "zh": "转录本矩阵直接来自同批样本的 Salmon 定量；本版运行仍需提供 tx2gene。",
+        "en": "Transcript matrices come directly from the same Salmon results; this release still requires tx2gene for the run."
+      },
+      "stops": [
+        "samples",
+        "index",
+        "quant",
+        "tx"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "samples",
+      "to": "quant",
+      "label": {
+        "zh": "选定的 reads",
+        "en": "Selected reads"
+      },
+      "routes": [
+        "gene",
+        "transcript"
+      ]
+    },
+    {
+      "from": "index",
+      "to": "quant",
+      "label": {
+        "zh": "转录本索引",
+        "en": "Transcript index"
+      },
+      "routes": [
+        "gene",
+        "transcript"
+      ]
+    },
+    {
+      "from": "quant",
+      "to": "genes",
+      "label": {
+        "zh": "各样本 quant.sf 清单",
+        "en": "Per-sample quant.sf list"
+      },
+      "routes": [
+        "gene"
+      ]
+    },
+    {
+      "from": "map",
+      "to": "genes",
+      "label": {
+        "zh": "转录本到基因关系",
+        "en": "Transcript–gene mapping"
+      },
+      "routes": [
+        "gene"
+      ]
+    },
+    {
+      "from": "quant",
+      "to": "tx",
+      "label": {
+        "zh": "各样本 quant.sf",
+        "en": "Per-sample quant.sf"
+      },
+      "routes": [
+        "transcript"
+      ]
+    }
+  ]
+}

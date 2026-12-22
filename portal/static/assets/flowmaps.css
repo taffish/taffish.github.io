@@ -1,0 +1,21 @@
+.fm{--fm-ink:var(--ink,#192f46);--fm-line:var(--line,#b6c7cf);--fm-accent:var(--blue,#265fb4);--fm-track:var(--teal,#167867);--fm-bg:var(--surface,#fff);color:var(--fm-ink);max-width:67rem;margin:1.7rem auto 3.5rem;overflow-wrap:anywhere}
+.fm header,.fm>section,.fm>footer{margin-block:1.65rem}.fm header h1{font-size:clamp(1.8rem,4.5vw,3.2rem);line-height:1.08;margin:.4rem 0 .7rem;letter-spacing:-.025em}
+.fm nav,.fm small,.fm-eyebrow,.fm>footer{font-size:.89rem;color:var(--muted)}.fm-eyebrow{font-weight:700;letter-spacing:.025em}.fm-lede{max-width:72ch}
+.fm h2{font-size:1.45rem;line-height:1.25;margin:0 0 .7rem}.fm h3{font-size:1.1rem;line-height:1.35;margin:.25rem 0}.fm p{line-height:1.6}.fm a:focus-visible,.fm :is(button,select):focus-visible{outline:3px solid var(--fm-accent);outline-offset:2px}
+.fm-map{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:1rem;background:var(--fm-bg);border:1px solid var(--fm-line);border-radius:1rem;padding:clamp(1rem,2.8vw,1.75rem)}
+.fm-canvas,.fm-guide{min-width:0}.fm-canvas>h2{margin-bottom:0}.fm-rail{display:block;width:100%;height:auto;max-width:25rem;margin:0 auto}.fm-wire{fill:none;stroke:var(--fm-track);stroke-width:2.5}.fm-point{fill:var(--fm-track)}
+.fm-station circle{fill:var(--fm-bg);stroke:var(--fm-track);stroke-width:2.5}.fm-station text{fill:var(--fm-ink);font:600 14px system-ui,sans-serif}.fm-station .fm-svg-kind{font:500 11px system-ui,sans-serif;fill:var(--muted)}.fm-station:hover text,.fm-station:focus-visible text{text-decoration:underline}
+.fm-other{opacity:.32}.fm-at circle{fill:var(--fm-accent);stroke:var(--fm-accent);r:7}.fm-at text{fill:var(--fm-accent)}
+.fm-incoming .fm-wire{stroke:var(--fm-accent);stroke-width:3.5}.fm-incoming .fm-point{fill:var(--fm-accent)}
+.fm-pulse{fill:none;stroke:none;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.fm-incoming .fm-pulse{stroke:var(--fm-accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:9 112;animation:fm-arrival .72s ease-out 1 both}}
+@keyframes fm-arrival{from{stroke-dashoffset:10;opacity:0}18%{opacity:.85}85%{opacity:.85}to{stroke-dashoffset:-100;opacity:0}}
+.fm-guide{position:sticky;top:6.5rem;padding:1rem;background:var(--wash,var(--surface-quiet,transparent));border:1px solid var(--fm-line);border-radius:.65rem}
+.fm-controls label{display:block;font-weight:650}.fm-controls select{display:block;width:100%;margin:.4rem 0 .7rem}.fm-controls :is(select,button){font:inherit;color:var(--fm-ink);background:var(--fm-bg);border:1px solid var(--fm-line);border-radius:.4rem;padding:.5rem .65rem;min-height:2.6rem}.fm-controls button:not(:disabled),.fm-controls select{cursor:pointer}.fm-controls button:disabled{opacity:.55}
+.fm-buttons{display:flex;flex-wrap:wrap;gap:.4rem}.fm-buttons [data-fm-play]{background:var(--fm-accent);color:white}.fm [data-fm-status]{font-size:.91rem;font-weight:650}.fm-caption{border-inline-start:3px solid var(--fm-track);padding:.2rem .8rem}.fm-caption p{margin:.35rem 0}
+.fm-routes,.fm-steps{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.fm-routes article,.fm-step{border:1px solid var(--fm-line);background:var(--fm-bg);border-radius:.65rem;padding:1rem;min-width:0;scroll-margin-top:7rem}
+.fm-step[aria-current=step],.fm-step:target{border-color:var(--fm-accent);box-shadow:inset 3px 0 var(--fm-accent)}.fm-chip{display:inline-block;margin:0 .2rem .35rem 0;padding:.1rem .4rem;border:1px solid var(--fm-line);border-radius:.3rem;font-size:.88rem}.fm details{margin-top:.7rem}.fm summary{cursor:pointer}.fm-itinerary{padding-inline-start:1.55rem}.fm footer{border-top:1px solid var(--fm-line);padding-top:1rem}
+@media(min-width:52rem) and (prefers-reduced-motion:no-preference){.fm-rail :is(g,a){transition:opacity .18s ease}.fm-at circle{transition:r .17s}}
+@media(max-width:48rem){.fm-map{display:flex;flex-direction:column;gap:.75rem}.fm-guide,.fm-canvas{width:100%;box-sizing:border-box}.fm-guide{position:static;order:-1}.fm-rail{max-width:24rem}.fm{margin-top:1rem}}
+@media(forced-colors:active){.fm-wire,.fm-station circle{stroke:CanvasText}.fm-point,.fm-at circle{fill:Highlight}.fm-station text{fill:CanvasText}.fm-other{opacity:.65}}

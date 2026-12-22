@@ -1,0 +1,130 @@
+name: Check and refresh TAFFISH Hub
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: 'Validate only / 仅构建校验'
+        type: boolean
+        default: true
+      cold_cache:
+        description: 'Check without restoring cache / 从空缓存复验'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: hub-pages-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      refresh: ${{ steps.probe.outputs.refresh }}
+      allow: ${{ steps.probe.outputs.allow }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - id: probe
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ENABLED: ${{ vars.HUB_PAGES_ENABLED }}
+          VERIFY_ONLY: ${{ inputs.check_only }}
+        run: node pages.mjs --probe
+  build:
+    needs: gate
+    if: needs.gate.outputs.refresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.plan.outputs.deploy }}
+      index: ${{ steps.build.outputs.commit }}
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --test ingest/test.mjs portal/tests/*.test.mjs tests/*.test.mjs
+      - uses: actions/cache/restore@v5
+        if: inputs.cold_cache != true
+        with:
+          path: |
+            .work/inputs/sources-v2/github
+            .work/github/current
+          key: hub-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            hub-v3-
+      - name: Resolve Index and all exact version bindings
+        id: build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node build.mjs --github
+      - name: Check bilingual routes, AI pages, examples and edition coverage
+        run: |
+          node tests/render.mjs .work/github/current/site
+          node tests/lookup-audit.mjs .work/github/current/site
+          node tests/examples.mjs .work/github/current/site
+          node tests/report-audit.mjs .work/github/current/site
+          node tests/readiness.mjs .work/github/current/site --require-bound
+      - name: Recheck Index and compare the public receipt
+        id: plan
+        if: needs.gate.outputs.allow == 'true' && github.event_name != 'pull_request'
+        env:
+          INDEX_HEAD: ${{ steps.build.outputs.commit }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node pages.mjs
+      - uses: actions/cache/save@v5
+        if: github.event_name != 'pull_request' && steps.build.outputs.changed == 'true'
+        with:
+          path: |
+            .work/inputs/sources-v2/github
+            .work/github/current
+          key: hub-v3-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v4
+        if: needs.gate.outputs.allow == 'true' && steps.plan.outputs.deploy == 'true'
+        with:
+          path: .work/github/current/site
+  deploy:
+    needs: [gate, build]
+    if: >-
+      github.repository == 'taffish/taffish.github.io' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' && vars.HUB_PAGES_ENABLED == 'true' &&
+      needs.gate.outputs.allow == 'true' && needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Refuse superseded Index and Hub revisions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_HEAD: ${{ needs.build.outputs.index }}
+        run: |
+          test "$(gh api repos/taffish/taffish-index/git/ref/heads/main --jq .object.sha)" = "$INDEX_HEAD"
+          test "$(gh api repos/taffish/taffish.github.io/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+      - uses: actions/deploy-pages@v4
+        id: pages

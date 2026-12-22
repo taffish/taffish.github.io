@@ -1,0 +1,302 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-alignment-flow",
+  "version": "0.2.0-r1",
+  "repository": "taffish/rnaseq-alignment-flow",
+  "commit": "62ae82977e8c5c35cc288adfdce9de64db419ca8",
+  "nodes": [
+    {
+      "id": "reads",
+      "kind": "input",
+      "label": {
+        "zh": "样本表和 FASTQ",
+        "en": "Sample sheet and FASTQs"
+      },
+      "detail": {
+        "zh": "样本表标记单端或双端 reads，对应不同的输入方式。",
+        "en": "The sample sheet identifies single- or paired-end reads and how each sample is passed to the aligner."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2,
+            12
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            341,
+            369
+          ]
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "kind": "input",
+      "label": {
+        "zh": "HISAT2 索引",
+        "en": "HISAT2 index"
+      },
+      "detail": {
+        "zh": "本流程读取已有索引，并不从基因组重新建库。",
+        "en": "This Flow uses an existing index rather than building one from the genome."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            119,
+            147
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            386,
+            405
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "kind": "stage",
+      "label": {
+        "zh": "可选读段清洗",
+        "en": "Optional read trimming"
+      },
+      "detail": {
+        "zh": "fastp 按单端或双端写入清洗后的 FASTQ，并把这些路径交给比对步骤。",
+        "en": "fastp writes trimmed single- or paired-end FASTQs. Their paths become the aligner inputs."
+      },
+      "refs": [
+        {
+          "app": "fastp",
+          "version": "1.3.3-r3"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            345,
+            366
+          ]
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "kind": "stage",
+      "label": {
+        "zh": "比对 reads",
+        "en": "Align reads"
+      },
+      "detail": {
+        "zh": "HISAT2 将选择的 reads 比对到索引，按样本写出 SAM 和比对摘要。",
+        "en": "HISAT2 aligns the selected reads against the index, writing a SAM and summary for each sample."
+      },
+      "refs": [
+        {
+          "app": "hisat2",
+          "version": "2.2.2-r2"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            378,
+            405
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sort",
+      "kind": "stage",
+      "label": {
+        "zh": "排序与建索引",
+        "en": "Sort and index"
+      },
+      "detail": {
+        "zh": "Samtools 将 SAM 排序为 BAM 并建索引。启用最小 MAPQ 过滤时会替换结果 BAM 并重新建索引。",
+        "en": "Samtools sorts SAM into BAM and indexes it. If MAPQ filtering is enabled, it replaces the result BAM and rebuilds its index."
+      },
+      "refs": [
+        {
+          "app": "samtools",
+          "version": "1.23.1-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            426,
+            452
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            455,
+            465
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bams",
+      "kind": "output",
+      "label": {
+        "zh": "BAM、BAI 与样本清单",
+        "en": "BAM, BAI and manifest"
+      },
+      "detail": {
+        "zh": "交付排序 BAM 及 BAI；bam_files.tsv 逐样本记录这两个文件的位置。",
+        "en": "Deliver the sorted BAM and BAI; bam_files.tsv records both paths by sample."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            426,
+            430
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            467,
+            478
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "direct",
+      "label": {
+        "zh": "直接比对",
+        "en": "Align directly"
+      },
+      "note": {
+        "zh": "省略 --trim，原始 FASTQ 直接用于比对。",
+        "en": "Without --trim, the original FASTQs go to HISAT2."
+      },
+      "stops": [
+        "reads",
+        "index",
+        "align",
+        "sort",
+        "bams"
+      ]
+    },
+    {
+      "id": "trim",
+      "label": {
+        "zh": "先清洗再比对",
+        "en": "Trim then align"
+      },
+      "note": {
+        "zh": "--trim 使用 fastp 产生的 reads，再经过相同的比对及 BAM 输出步骤。",
+        "en": "With --trim, fastp supplies the reads to the same alignment and BAM stages."
+      },
+      "stops": [
+        "reads",
+        "clean",
+        "index",
+        "align",
+        "sort",
+        "bams"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "reads",
+      "to": "align",
+      "label": {
+        "zh": "原始 FASTQ",
+        "en": "Original FASTQs"
+      },
+      "routes": [
+        "direct"
+      ]
+    },
+    {
+      "from": "reads",
+      "to": "clean",
+      "label": {
+        "zh": "原始 FASTQ",
+        "en": "Original FASTQs"
+      },
+      "routes": [
+        "trim"
+      ]
+    },
+    {
+      "from": "clean",
+      "to": "align",
+      "label": {
+        "zh": "清洗后 FASTQ",
+        "en": "Trimmed FASTQs"
+      },
+      "routes": [
+        "trim"
+      ]
+    },
+    {
+      "from": "index",
+      "to": "align",
+      "label": {
+        "zh": "索引前缀",
+        "en": "Index prefix"
+      },
+      "routes": [
+        "direct",
+        "trim"
+      ]
+    },
+    {
+      "from": "align",
+      "to": "sort",
+      "label": {
+        "zh": "样本 SAM",
+        "en": "Per-sample SAM"
+      },
+      "routes": [
+        "direct",
+        "trim"
+      ]
+    },
+    {
+      "from": "sort",
+      "to": "bams",
+      "label": {
+        "zh": "排序 BAM 与索引路径",
+        "en": "Sorted BAM and index paths"
+      },
+      "routes": [
+        "direct",
+        "trim"
+      ]
+    }
+  ],
+  "title": {
+    "zh": "从样本 FASTQ 到排序 BAM",
+    "en": "From sample FASTQs to sorted BAMs"
+  },
+  "intro": {
+    "zh": "已有 HISAT2 索引时可以直接比对；选择 --trim 才先运行 fastp。图以 BAM 交付为主，不展开质控报告。",
+    "en": "Align directly against an existing HISAT2 index, or run fastp first with --trim. This map follows the BAM deliverable rather than the QC report."
+  }
+}

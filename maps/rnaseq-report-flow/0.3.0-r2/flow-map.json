@@ -1,0 +1,246 @@
+{
+  "schema": "flow-map/0.1",
+  "app": "rnaseq-report-flow",
+  "version": "0.3.0-r2",
+  "repository": "taffish/rnaseq-report-flow",
+  "commit": "3bbbb1b21ab5535c410d39521b587f536bb4d73e",
+  "title": {
+    "zh": "把已有 RNA-seq 结果整理成离线报告",
+    "en": "Turn existing RNA-seq results into an offline report"
+  },
+  "intro": {
+    "zh": "选择已有总流程目录或一个及以上模块的结果。此 Flow 收集、整理和渲染资料，不重新执行上游分析。",
+    "en": "Provide existing standard-flow results or one or more module outputs. This flow collects and renders existing material without rerunning the analyses."
+  },
+  "nodes": [
+    {
+      "id": "standard",
+      "kind": "input",
+      "label": {
+        "zh": "总流程结果目录",
+        "en": "Standard-flow output directory"
+      },
+      "detail": {
+        "zh": "--standard-out 指向已有结果。流程识别其中的模块目录，也识别支持的已整理报告包。",
+        "en": "--standard-out names existing results. The flow detects available module directories and recognizes supported previously collected report packages."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            525,
+            548
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2362,
+            2386
+          ]
+        }
+      ]
+    },
+    {
+      "id": "module",
+      "kind": "input",
+      "label": {
+        "zh": "单个或多个模块输出",
+        "en": "One or more module outputs"
+      },
+      "detail": {
+        "zh": "不提供总流程目录时，至少明确给一个模块结果目录，例如表达、差异表达或从头注释结果。",
+        "en": "Without standard-flow output, supply at least one module output directory, such as expression, DE or de novo annotation."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2350,
+            2360
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2382,
+            2389
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2496,
+            2506
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "kind": "stage",
+      "label": {
+        "zh": "登记并收集已有资料",
+        "en": "Register and collect files"
+      },
+      "detail": {
+        "zh": "记录输入来源，收集可识别的表格、图或报告。具体内容随输入变化，没有可收集文件时会报错。",
+        "en": "Record input provenance and collect recognized tables, plots or reports. Contents depend on available files; collecting none is an error."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2474,
+            2479
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2482,
+            2515
+          ]
+        }
+      ]
+    },
+    {
+      "id": "render",
+      "kind": "stage",
+      "label": {
+        "zh": "整理指标并渲染",
+        "en": "Summarize and render"
+      },
+      "detail": {
+        "zh": "整理图表目录、核心指标和项目概览，并生成阅读指南与主报告。",
+        "en": "Assemble a gallery, key metrics and project summary, then generate the reading guide and main report."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2523,
+            2535
+          ]
+        }
+      ]
+    },
+    {
+      "id": "html",
+      "kind": "output",
+      "label": {
+        "zh": "项目报告与阅读指南",
+        "en": "Project report and reading guide"
+      },
+      "detail": {
+        "zh": "04_reports 下的 rnaseq_report.html 和 report_interpretation.html 是不同入口。表格与图的收集记录仍可追溯。",
+        "en": "rnaseq_report.html and report_interpretation.html under 04_reports serve different purposes; collection ledgers remain available."
+      },
+      "refs": [],
+      "evidence": [
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2423,
+            2435
+          ]
+        },
+        {
+          "path": "src/main.taf",
+          "lines": [
+            2575,
+            2584
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "all-results",
+      "label": {
+        "zh": "从总流程目录整理",
+        "en": "Collect standard-flow results"
+      },
+      "note": {
+        "zh": "选择 --standard-out，不要求每个子模块都提供结果。",
+        "en": "Use --standard-out; not every submodule has to be present."
+      },
+      "stops": [
+        "standard",
+        "collect",
+        "render",
+        "html"
+      ]
+    },
+    {
+      "id": "modules",
+      "label": {
+        "zh": "从选定模块整理",
+        "en": "Collect selected modules"
+      },
+      "note": {
+        "zh": "只登记并读取提供的模块，不把未提供的分析标为完成。",
+        "en": "Read supplied module outputs without treating missing analyses as complete."
+      },
+      "stops": [
+        "module",
+        "collect",
+        "render",
+        "html"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "standard",
+      "to": "collect",
+      "label": {
+        "zh": "已有结果和收集记录",
+        "en": "Existing results and ledgers"
+      },
+      "routes": [
+        "all-results"
+      ]
+    },
+    {
+      "from": "module",
+      "to": "collect",
+      "label": {
+        "zh": "各模块的结果资料",
+        "en": "Module result files"
+      },
+      "routes": [
+        "modules"
+      ]
+    },
+    {
+      "from": "collect",
+      "to": "render",
+      "label": {
+        "zh": "已收集的资料及清单",
+        "en": "Collected material and inventories"
+      },
+      "routes": [
+        "all-results",
+        "modules"
+      ]
+    },
+    {
+      "from": "render",
+      "to": "html",
+      "label": {
+        "zh": "渲染后的静态页面",
+        "en": "Rendered static pages"
+      },
+      "routes": [
+        "all-results",
+        "modules"
+      ]
+    }
+  ]
+}
