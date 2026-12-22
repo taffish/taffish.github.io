@@ -27,7 +27,7 @@ Open [the preview](http://127.0.0.1:49864/en/). In another terminal run `node br
 
 Use [the Pages workflow](.github/workflows/hub-pages.yml) with Pages set to **GitHub Actions**, not a source branch. It checks main pushes and pull requests. Manual runs default to validation only (`check_only`); `cold_cache` ignores restored inputs and output. Only the official repository's main branch with `HUB_PAGES_ENABLED=true` can deploy. Only the verified `.work/github/current/site` is uploaded.
 
-Hourly checks (minute 23 UTC) compare the Index with the **published** receipt. A timestamp-only change may keep the previous build. A new App, release, binding, catalog revision or generator change triggers validation. Invalid sources stop publication; failed deployments remain retryable. After launch, use `node health.mjs` from the deployed revision to check the last completed scheduled run and public receipt independently. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed or disabled; the check does not enable them.
+Hourly checks (minute 43 UTC) compare the Index with the **published** receipt. A timestamp-only change may keep the previous build. A new App, release, binding, catalog revision or generator change triggers validation. Invalid sources stop publication; failed deployments remain retryable. After launch, use `node health.mjs` from the deployed revision to check the last completed scheduled run and public receipt independently. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed or disabled; the check does not enable them.
 
 ## Citation, contact and licenses
 

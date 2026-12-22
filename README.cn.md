@@ -27,7 +27,7 @@ node serve.mjs
 
 使用 [Pages 工作流](.github/workflows/hub-pages.yml)时，发布来源应为 **GitHub Actions**，而非源码分支。main 推送与 PR 均检查，手动运行默认仅校验（`check_only`）；勾选 `cold_cache` 从空缓存验证。只有正式仓库的 main 在 `HUB_PAGES_ENABLED=true` 时才可部署，上传目录仅为校验后的 `.work/github/current/site`。
 
-每小时第 23 分钟（UTC）对比 Index 和**已上线**收据。仅生成时间变化可沿用上次构建；新增应用、版本、绑定、参数库修订或生成器变更会进入验证。错误输入不替换站点，部署失败可重试。上线后在与发布版一致的源码下用 `node health.mjs` 独立核对最近一次已结束的定时运行和公开收据。[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或被停用，检查命令只读，不会自动启用任务。
+每小时第 43 分钟（UTC）对比 Index 和**已上线**收据。仅生成时间变化可沿用上次构建；新增应用、版本、绑定、参数库修订或生成器变更会进入验证。错误输入不替换站点，部署失败可重试。上线后在与发布版一致的源码下用 `node health.mjs` 独立核对最近一次已结束的定时运行和公开收据。[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或被停用，检查命令只读，不会自动启用任务。
 
 ## 论文、联系与许可
 
