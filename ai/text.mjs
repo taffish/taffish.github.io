@@ -81,14 +81,49 @@ export function scenario(s,p,includeAll=true){
   ]);
   return '## '+title(s.label)+' · '+title(s.key)+' · '+title(s.kind)+' · '+s.inputScope+'\n'+block(details);
 }
-export function splitItems(items,budget){
+// Keep links and records atomic by default. Only callers that paginate the
+// contents of an oversized record separately may request a singleton for it.
+export function splitItems(items,budget,{isolateLarge=false}={}){
   const groups=[];let part=[],count=0;
   for(const item of items){
     const n=size(item);
-    assert(n<=budget,'Single record too large ('+n+'): '+item.slice(0,82));
-    if(count+n+part.length>budget){groups.push(part);part=[];count=0}
+    assert(isolateLarge||n<=budget,'Single record too large ('+n+'): '+item.slice(0,82));
+    if(part.length&&count+n+part.length>budget){groups.push(part);part=[];count=0}
     part.push(item);count+=n;
   }
   if(part.length)groups.push(part);
   return groups;
+}
+
+// Split a data line, not Markdown syntax. Prefer a complete clause, then a
+// word boundary, finally a UTF-8 code point. Keep all delimiters and spaces.
+function splitLine(line,budget){
+  const bytes=Buffer.from(line),chunks=[];
+  for(let start=0;start<bytes.length;){
+    let end=Math.min(start+budget,bytes.length);
+    if(end<bytes.length){
+      while((bytes[end]&0xc0)===0x80)end--;
+      const part=bytes.toString('utf8',start,end);
+      const clause=Math.max(...['), ','], ','}, '].map(s=>part.lastIndexOf(s)));
+      const cut=clause>=part.length/2?clause+2:part.lastIndexOf(' ');
+      if(cut>=part.length/2)end=start+size(part.slice(0,cut));
+    }
+    chunks.push(bytes.toString('utf8',start,end));
+    start=end;
+  }
+  return chunks;
+}
+
+export function noteParts(item,budget){
+  if(size(item)<=budget)return [item];
+  assert(budget>256,'Insufficient space for a continuation');
+  return splitItems(item.split('\n'),budget-2,{isolateLarge:true}).flatMap(group=>{
+    const text=group.join('\n');
+    if(!text)return [];
+    if(size(text)<=budget-2)return ['\n'+text+'\n'];
+    const data=text.startsWith('    ')?text.slice(4):text;
+    const chunks=splitLine(data,budget-160);
+    return chunks.map((chunk,i)=>'\nLine fragment '+(i+1)+'/'+chunks.length+
+      ' · Read all fragments as one line. Remove four indentation spaces; join without separators.\n'+block(chunk));
+  });
 }

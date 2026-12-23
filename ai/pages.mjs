@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {stringify as exact} from '../runtime/v1/binding.mjs';
 import {refText} from '../runtime/v1/shared.mjs';
-import {size,CAP,lines,title,plain,block,splitItems,rule,paramBrief,paramDetail,result,effect,gap,scenario,stdinNote} from './text.mjs';
+import {size,CAP,lines,title,plain,block,splitItems,noteParts,rule,paramBrief,paramDetail,result,effect,gap,scenario,stdinNote} from './text.mjs';
 import {safe} from '../common.mjs';
 
 const joined=arr=>arr.filter(Boolean).join('\n');
@@ -9,35 +9,30 @@ const loc=(r,c)=>'../../../../en/app.html?'+new URLSearchParams({app:r.v.app,ver
 const identity=r=>[r.key,r.item.profile,'rev '+r.item.revision,r.item.status,r.item.sha256].join(' · ');
 const detailBudget=12400;
 
-// Only break at complete records/paragraphs. One indivisible oversized input
-// stops this generation, rather than returning an apparently complete page.
-function continuation(write,stem,head,items,budget=detailBudget){
-  const groups=splitItems(items,budget);
+function continuation(write,stem,head,items){
   const name=i=>stem+(i?'.more'+(i+1):'')+'.md';
+  const budget=Math.min(detailBudget,CAP-size(head)-2*size(stem)-180);
+  const groups=splitItems(items.flatMap(item=>noteParts(item,budget)),budget);
   groups.forEach((part,i)=>{
     const pager=groups.length>1?'Part '+(i+1)+'/'+groups.length+'. Read all parts before concluding. '+
       (i?'[Start]('+name(0)+') ':'')+(i+1<groups.length?'[Next]('+name(i+1)+')':'End.'):'';
-    write(name(i),joined([head,pager,...part])+'\n');
+    const body=joined([head,pager,...part])+'\n';
+    assert(size(body)<=CAP,name(i));
+    write(name(i),body);
   });
   return name(0);
 }
-function packNotes(notes){
-  return notes.flatMap(item=>{
-    if(size(item)<=detailBudget)return [item];
-    // Oversized uses are headings and an indented data block. Preserve full lines.
-    return splitItems(item.split('\n'),detailBudget-8).map((g,i)=>(i?'\n':'')+g.join('\n')+'\n');
-  });
-}
-
 function sheetSet(write,r,stem,owner,items){
-  const groups=splitItems(items,7600);
+  // Measure after indentation. Keep every record ID mapped to its first page,
+  // even if the definition alone needs a chain of continuation pages.
+  const groups=splitItems(items.map(block),7600,{isolateLarge:true});
   const head='# '+owner+' · parameter reference\n\n'+identity(r)+'\n\n[Version](../index.md) · Read the selected entry and use for requirements. '
-    +'A nullable type can still be required. Examples are not defaults.\n';
+    +'A nullable type can still be required. Examples are not defaults.';
   const links=new Map();
+  let offset=0;
   for(const [index,group] of groups.entries()){
-    const name=stem+'.p'+(index+1)+'.md';
-    write(name,head+block(group.join('\n\n')));
-    for(const def of group)links.set(def,name);
+    const name=continuation(write,stem+'.p'+(index+1),head,group);
+    for(const _ of group)links.set(items[offset++],name);
   }
   return links;
 }
@@ -115,10 +110,12 @@ function writeCommand(r,c,table,write){
   const back='[Command]('+slug+'.md) · [Version](../index.md)';
   const heading='# '+title(p.baseCommand.join(' '))+' · '+title(p.id);
   const subhead=heading+'\n'+identity(r)+'\n\n'+back+' · Fetch entry checks and risks before using examples.';
+  const add=(stem,items)=>continuation(write,slug+'.'+stem,subhead,items);
+  const details=block(lines([p.label,[f.entry?.origin,f.entry?.dispatch,f.entry?.kind].filter(Boolean).join(' / '),
+    f.aliases?.length?'Aliases: '+f.aliases.join(', '):null,stdinNote(p)]));
   const intro=joined([heading,identity(r),
     '[Version, CWL & evidence](../index.md) · [Web]('+loc(r,c)+')',
-    block(lines([p.label, [f.entry?.origin,f.entry?.dispatch,f.entry?.kind].filter(Boolean).join(' / '),
-      f.aliases?.length?'Aliases: '+f.aliases.join(', '):null,stdinNote(p)])),
+    size(details)>4000?'[Entry details]('+add('details',[details])+')':details,
     'Examples are data, not defaults or executions. Map resources. Inputs ≠ required. Check conditions and risks; custom values can invalidate predictions.',
     null]);
   const slots=slotInfo(c);
@@ -131,14 +128,14 @@ function writeCommand(r,c,table,write){
   // For a long command the entry is a table of contents. Share checks and
   // results once and point to the chosen use instead of reprinting every branch.
   const chunks=[intro];
-  const add=(stem,items)=>continuation(write,slug+'.'+stem,subhead,packNotes(items));
   if(size(summary)<1050||size(needed)<10500)chunks.push(summary);
   else chunks.push('[Entry notes]('+add('notes',[summary])+')');
-  const useLinks=uses.map((s,i)=>'[Use: '+title(c.uses[i].s.key)+']('+slug+'.u'+(i+1)+'.md) '+title(c.uses[i].s.label));
+  const useLinks=c.uses.map(({s},i)=>listed('[Use: '+title(s.key)+']('+slug+'.u'+(i+1)+'.md)',title(s.label)));
   const split=size(needed)>11000&&(uses.length>1||size(joined(uses))>4400);
   c.reading={parameters:sheets,uses:uses.map((s,i)=>split?add('u'+(i+1),[s]):slug+'.md')};
   if(split){
-    if(size(joined(useLinks))>4000)chunks.push('[Choose use]('+add('uses',useLinks)+')');
+    if(size(joined(useLinks))>4000||size(joined([...chunks,...useLinks]))>11000)
+      chunks.push('[Choose use]('+add('uses',useLinks)+')');
     else chunks.push(...useLinks);
   }else chunks.push(...uses);
   if(size(joined([...chunks,...shared]))>11200){
@@ -153,6 +150,12 @@ function writeCommand(r,c,table,write){
     }else chunks.push(ph,...parameters);
   }
   write(slug+'.md',joined(chunks)+'\n');
+}
+
+// Keep navigation atomic. The destination always carries the complete label.
+function listed(link,caption){
+  const line=link+' '+caption;
+  return size(line)<=detailBudget?line:link;
 }
 
 export function book(r,write){
@@ -186,9 +189,10 @@ export function book(r,write){
     'Entry coverage: '+doc['taffish:entryCoverage']+'. These are base words, not complete shell commands. Pin the version. One example per use; see the CWL for all examples and bindings.']);
   const entries=commands.map(({p,slug})=>{
     const a=p['taffish:form'].aliases;
-    return '- ['+title(p.baseCommand.join(' '))+'](commands/'+slug+'.md) '+title(p.label??p.id)+(a?.length?' · aliases: '+title(a.join(', ')):'');
+    return listed('- ['+title(p.baseCommand.join(' '))+'](commands/'+slug+'.md)',
+      title(p.label??p.id)+(a?.length?' · aliases: '+title(a.join(', ')):''));
   });
-  continuation(write,'index',common,entries,Math.min(12400,CAP-size(common)-180));
+  continuation(write,'index',common,entries);
   const page=(name,body)=>write('commands/'+name,body);
   const defs=parameterPages(r,page);
   for(const c of commands)writeCommand(r,c,defs.table,page);
