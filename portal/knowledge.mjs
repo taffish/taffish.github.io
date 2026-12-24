@@ -80,7 +80,7 @@ export function knowledge(write){
     ...items.map(({m})=>'- ['+m.title.en+']('+m.id+'.md) '+m.summary.en)].join('\n\n')+'\n');
   for(const lang of ['zh','en']){
     write(lang+'/knowledge/index.html',contents(items,lang));
-    for(const x of items)write(lang+'/knowledge/'+x.m.id+'/index.html',article(x,items,lang));
+    for(const x of items)write(lang+'/knowledge/'+x.m.id+'/index.html',article(x,items,lang),x.m.review.date);
   }
   return {methods:items.length,synthetic_cases:items.reduce((n,x)=>n+x.e.trials.length,0)};
 }

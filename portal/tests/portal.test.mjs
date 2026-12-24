@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
 import {buildPortal} from '../index.mjs';
 import {retainedPaths} from '../retained.mjs';
 
@@ -44,8 +45,8 @@ function render(versions,rows,generation='fixture'){
       }
       if(/^\/(?:en|zh)\/app\.html$/.test(url.pathname)){
         const q=url.searchParams,version=versions.find(v=>v.app===q.get('app')&&v.version===q.get('version'));
-        assert.ok(version,page+' '+raw);
-        if(q.has('command')||q.has('view'))assert.ok(version.help,page+' '+raw);
+        assert(q.has('command')||q.has('view'),page+' should use the release landing: '+raw);
+        assert.ok(version?.help,page+' '+raw);
         continue;
       }
       if(/^\/(?:llms\.txt|index-license\.txt|catalog-license\.txt|build-receipt\.json|versions\.json|data\/flow-directory\.json|data\/flow-map\.schema\.json)$/.test(url.pathname))continue;
@@ -99,7 +100,7 @@ test('App title, grouped uses and all versions have independent destinations, in
     for(const lang of ['zh','en']){
       for(const path of ['tasks','browse']){
         const doc=pages.get(lang+'/'+path+'/index.html');
-        assert(doc.includes('data-app-link href="/'+lang+'/app.html?app=new-demo&amp;version=2.0-r2">new-demo</a>'));
+        assert(doc.includes('data-app-link href="/'+lang+'/apps/new-demo/2.0-r2/">new-demo</a>'));
         assert(doc.includes('data-uses-link="1" href="/'+lang+'/tasks/by-app/new-demo/index.html"'));
         assert(doc.includes('data-versions-link="2" href="/'+lang+'/apps/new-demo/"'));
         assert(!doc.includes('by-app/test-flow/'));
@@ -112,6 +113,57 @@ test('App title, grouped uses and all versions have independent destinations, in
       assert.equal(uses.includes('version=2.0-r2&amp;command=test'),v.help);
     }
   }
+});
+
+test('release links are static in each language and on the three legacy pages',()=>{
+  const {pages}=render([previous,app,workflow],[row(app)]);
+  for(const prefix of ['','en/','zh/']){
+    const root='/'+(prefix||'en/')+'apps/';
+    const current=root+'new-demo/2.0-r2/', selected=root+'new-demo/1.0-r1/';
+    assert(pages.get(prefix+'index.html').includes('href="'+current+'"><strong>new-demo</strong>'));
+    const browse=pages.get(prefix+'browse/index.html');
+    assert(browse.includes('data-app-link href="'+selected+'"'));
+    assert(browse.includes('data-v="2.0-r2" href="'+current+'"'));
+    const flow=pages.get(prefix+'flows/index.html');
+    assert(flow.includes('data-app-link href="'+root+'test-flow/1.0-r1/"'));
+    assert(flow.includes('href="'+current+'"><code>taf-new-demo 2.0-r2</code>'));
+    if(!prefix)continue;
+    assert(pages.get(prefix+'browse/directions/index.html').includes('href="'+selected+'">new-demo</a>'));
+    assert([...pages].some(([path,html])=>path.startsWith(prefix+'browse/topics/t-')&&
+      html.includes('href="'+current+'">2.0-r2</a>')));
+  }
+});
+
+test('release enhancement preserves exact identities, including remounts and legacy bookmarks',()=>{
+  const {pages}=render([previous],[]);
+  const anchor=href=>({href,getAttribute(key){return this[key]},setAttribute(key,value){this[key]=value}});
+  const untouched=['/en/apps/test/','/en/apps/test/1-r1/#reproduce','/zh/apps/test/1-r1/?view=help',
+    '/zh/app.html?app=test&version=1-r1&command=one','https://outside.test/en/apps/test/1-r1/',
+    '/en/apps/test/1-r1/help/','/en/apps/test/.bad/','/EN/apps/test/1-r1/'];
+  const links=[anchor('/en/apps/test/1.0+build-r1/'),...untouched.map(anchor)];
+  const bookmark=anchor('/en/apps/test/0.9-r1/');
+  bookmark.dataset={v:'0.9-r1'};
+  const template={content:{querySelectorAll:()=>[bookmark]}};
+  const document={baseURI:'https://hub.test/en/browse/',getElementById:()=>null,querySelector:()=>null,
+    createElement:()=>({dataset:{},querySelector:()=>null}),
+    querySelectorAll:selector=>selector.startsWith('template')?[template]:links};
+  const events={},window={addEventListener:(name,callback)=>events[name]=callback};
+  const env={window,document,URL,URLSearchParams,location:new URL(document.baseURI)};
+  for(const asset of ['locale','search-rank','directory-kit'])
+    runInNewContext(String(pages.get('assets/'+asset+'.js')),env);
+  assert.equal(links[0].href,'/en/app.html?app=test&version=1.0%2Bbuild-r1');
+  assert.equal(bookmark.href,'/en/app.html?app=test&version=0.9-r1');
+  const {bind,query}=window.directoryRanking;
+  const match=bind({dataset:{app:'test',text:'{}'},querySelector:key=>
+    key==='[data-app-link]'?links[0]:key.startsWith('template')?template:{append(){}}},(_,en)=>en);
+  match(query('test 0.9-r1'));
+  assert.equal(links[0].href,'https://hub.test/en/app.html?app=test&version=0.9-r1');
+  match(query(''));
+  assert.equal(links[0].href,'/en/app.html?app=test&version=1.0%2Bbuild-r1');
+  links.push(anchor('/zh/apps/test/1-r1/'));
+  events['atlas-content-mounted']();
+  assert.equal(links.at(-1).href,'/zh/app.html?app=test&version=1-r1');
+  assert.deepEqual(links.slice(1,-1).map(a=>a.href),untouched);
 });
 
 test('task pagination, language links and stale translation fallback',()=>{

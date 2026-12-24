@@ -6,6 +6,7 @@ import {livePath} from '../runtime/live/routes.mjs';
 import {repeatSection} from './repeat.mjs';
 import {picks} from '../runtime/live/picks.mjs';
 import {reportLinks} from '../runtime/live/report-links.mjs';
+import {paramBrief} from '../ai/text.mjs';
 
 // This is the small, no-script entry to an App, not a second renderer for
 // commands. Link to the existing reader and the same version's text guide.
@@ -28,7 +29,7 @@ function readerHeader(lang,localePath){
   return headers.get(lang).replace(/href="\/(en|zh)\/app\.html"/g,(_,key)=>'href="'+esc(localePath(key))+'"');
 }
 
-export function chrome(lang,app,version,title,description,content,localePath=key=>directory(key,app,version)){
+export function chrome(lang,app,version,title,description,content,localePath=key=>directory(key,app,version),enhance=!version){
   const t=label(lang),home='/'+lang+'/';
   const language=(key,name)=>'<a class="lang-button" lang="'+key+'" href="'+localePath(key)+'"'+
     (key===lang?' aria-current="true"':'')+'>'+name+'</a>';
@@ -39,7 +40,7 @@ export function chrome(lang,app,version,title,description,content,localePath=key
 <link rel="stylesheet" href="/assets/official/nav.css"><link rel="stylesheet" href="/assets/official/appearance.css">
 <link rel="stylesheet" href="/assets/landings.css"><script defer src="/assets/official/nav.js"></script>
 ${app?'<link rel="stylesheet" href="/assets/official/header-local.css"><link rel="stylesheet" href="/assets/directory-kit.css"><link rel="stylesheet" href="/assets/release-reader.css">':''}
-${app&&!version?'<script defer src="/assets/release-reader.js"></script>':''}
+${app&&enhance?'<script defer src="/assets/release-reader.js"></script>':''}
 </head><body class="classic-home atlas landing"><a class="skip" href="#content">${t('跳到正文','Skip to content')}</a>
 ${app?readerHeader(lang,localePath):`<header class="site-header"><a class="brand" href="${home}" aria-label="TAFFISH Hub"><img src="/assets/official/taffish-logo.webp" width="46" height="46" alt=""><span>TAFFISH Hub</span></a>
 <nav class="nav-links" id="primary-navigation" aria-label="${t('主导航','Navigation')}"><a href="${home}">${t('首页','Home')}</a><a href="${home}browse/">${t('浏览','Browse')}</a><a href="${home}flows/">${t('工作流','Flows')}</a><a href="${home}tasks/">${t('用法词典','Usage dictionary')}</a></nav>
@@ -95,18 +96,41 @@ function appLanding(lang,app,group){
 
 export const highlights=r=>picks(r,4);
 
+// Use only this scenario's declared inputs. A partial list is illustrative,
+// not a claim about required arguments or the selected combination.
+function sampleFields(c,s,t){
+  const byId=new Map((c.p.inputs??[]).map(i=>[i.id,i])),shown=[];
+  for(const ref of s.common?.length?s.common:s.inputs??[]){
+    const field=byId.get(ref.input);
+    if(!field||ref.segments?.length)continue;
+    const text=paramBrief(field);
+    if(text.length>140)continue;
+    shown.push('<code>'+esc(text)+'</code>');
+    if(shown.length===3)break;
+  }
+  return shown.length?'<p class="sample-fields">'+t('部分参数与类型','Selected inputs and types')+' · '+shown.join(' · ')+'</p>':'';
+}
+
 function examples(lang,r,live){
   const t=label(lang);
+  const path='/ai/'+r.v.app+'/'+r.v.version+'/';
+  // book() keeps the primary sheet even for interned or paginated commands.
+  const sheet=c=>path+'commands/'+c.slug+'.md';
   const items=highlights(r).map(({c,u})=>{
     const cmd='commands/'+c.slug+'/index.html';
     const url=live(cmd+'?usage='+u.slug+'#usage-'+u.slug);
     const text=localized(u.s,lang)||u.s.key;
     const caption=Array.isArray(c.p.baseCommand)?c.p.baseCommand.join(' '):c.p.baseCommand;
-    return `<li><a href="${esc(url)}"><span${lang==='zh'&&text===u.s.label?' lang="en"':''}>${esc(compact(text,120))}</span>
-      <code>${esc(compact(caption||c.p.id,80))}</code></a></li>`;
+    return `<li data-reader="${esc(url)}"><a href="${esc(sheet(c))}"><span${lang==='zh'&&text===u.s.label?' lang="en"':''}>${esc(compact(text,120))}</span>
+      <code>${esc(compact(caption||c.p.id,80))}</code></a>${sampleFields(c,u.s,t)}</li>`;
   }).join('');
+  const commands=r.commands.map(c=>shortcut(sheet(c),esc(c.p.id))).join(' ');
   return `<section class="release-uses"><h2>${t('用法指南','Usage guide')}</h2>
-    ${items?`<ul class="listing uses">${items}</ul><small>${t('命令仅标识入口，不是完整调用。','Command names identify entries, not complete invocations.')}</small>`:''}
+    ${items?`<ul class="listing uses">${items}</ul><small>${t('命令仅标识入口。CWL 类型后缀 ? 表示可空；是否必填请核对具体用法。','Entry names are not complete invocations. A CWL type ending in ? allows null. Check the specific use for required inputs.')}</small>`:''}
+    <details class="release-sheets" id="commands"><summary>${t('命令原文','Command references')} · Markdown (${r.commands.length})</summary>
+      <div class="row">${commands}</div></details>
+    <div class="row">${shortcut(path+'lookup.json',t('命令与参数索引','Command lookup')+' · JSON')}
+      ${shortcut('/data/'+r.v.app+'/'+r.v.version+'/interface.cwl.gz',t('原始描述','Original interface')+' · CWL.gz')}</div>
     <div class="row">${shortcut(live('help/index.html'),t('打开用法指南','Open guide')+' ('+r.v.usages+')')}
       ${shortcut(live('help/commands/index.html'),t('命令与参数','Commands and parameters')+' ('+r.v.entries+')')}</div></section>`;
 }
@@ -143,7 +167,7 @@ function versionLanding(lang,r,count){
     <a href="/${lang}/knowledge/">${t('如何核对结果？','How to compare results')}</a>
     <small>${t('填好后保存在自己的项目中，不上传。','Complete and keep in your project. Do not upload.')}</small></div>
     <p class="row">${external(v.repository+'/tree/'+commit,t('封装源码','Package source')+' · '+commit.slice(0,10))}
-    ${v.help?shortcut('/data/'+key+'/provenance.json',t('描述来源 · JSON','Guide provenance · JSON')):''}</p>`);
+    ${v.help?shortcut('/data/'+key+'/provenance.json',t('描述来源 · JSON','Guide provenance · JSON')):''}</p>`,undefined,v.help);
 }
 
 export function landings({apps,write}){

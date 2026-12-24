@@ -28,6 +28,12 @@ main.dk {padding-block:1.5rem 2.75rem}
 .dk .release-install pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line)}
 .dk .release-install p,.dk .row small {color:var(--muted);font-weight:450;font-size:.94rem}
 .dk .release-uses small {display:block;margin-top:.7rem}
+.dk .sample-fields {margin:0 0 .9rem;font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.dk .listing .sample-fields code {color:inherit;font-size:.9rem;font-weight:500}
+.dk .release-sheets {margin-top:1.25rem}
+.dk .release-sheets summary {font-weight:650;cursor:pointer}
+.dk .release-sheets a {font-family:ui-monospace,monospace;font-weight:500;overflow-wrap:anywhere;max-width:100%}
+.dk #commands {scroll-margin-top:6rem}
 .dk #reproduce p,.dk #reproduce ul {max-width:78ch}
 .dk #reproduce li {margin-top:.35rem}
 .dk .repeat-facts div {padding:.68rem 0}

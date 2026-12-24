@@ -93,7 +93,7 @@ function audit(site){
         assert.equal(attr(attrs,'data-kind'),row.kind,label);
         assert.deepEqual(JSON.parse(attr(attrs,'data-formats')),row.inputs,label);
         assert.equal(attr(attrs,'data-reports'),links.length?'1':'0',label);
-        assert.equal(attr(content.match(/<h3><a [^>]+>/)[0],'href'),'/'+lang+'/app.html?'+new URLSearchParams({app,version:row.version}),label);
+        assert.equal(attr(content.match(/<h3><a [^>]+>/)[0],'href'),location(app,row.version),label);
         const anchors=[...content.matchAll(/<a [^>]*data-v="[^"]+"[^>]*>/g)].map(m=>m[0]);
         assert.deepEqual(anchors.map(a=>[attr(a,'data-v'),attr(a,'href')]),releases.map(v=>[
           v.version,location(app,v.version)

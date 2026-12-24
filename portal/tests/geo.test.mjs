@@ -47,6 +47,7 @@ test('release heads pair the two locales and expose the correct version, not an 
     assert(html.includes('property="og:locale" content="'+locale+'"'));
     assert(html.includes('property="og:url" content="'+url+'"'));
     assert(html.includes('type="application/json" href="/ai/demo/index.json"'));
+    assert(html.includes('type="text/markdown" href="/ai/demo/'+version+'/index.md"'));
     const data=structured(html);
     assert.equal(data.url,url);
     assert.equal(data.inLanguage,code);
@@ -71,7 +72,23 @@ test('data stays in JSON-LD, HTML metadata is escaped once, and the text link is
   assert(html.includes('content="A &amp; B &quot;quoted&quot; &lt;/script&gt;"'));
   assert.doesNotMatch(html,/&amp;amp;|<b>not markup/);
   for(const path of ['en/index.html','en/'+route+'index.html'])
-    assert.equal(files.get(path).match(/href="\/llms.txt"/g).length,1);
+    assert.equal(files.get(path).match(/<a href="\/llms.txt"/g).length,1);
+  assert.match(files.get('en/index.html'),/rel="describedby" href="\/llms.txt"/);
+});
+
+test('lastmod uses dated content, not the build clock or the date of an unrelated snapshot',()=>{
+  const apps=new Map([['demo',[{v:{...group[1].v,updated:'2026-10-15T00:00:00Z',bindingStatus:'package'}}]]]);
+  const run=()=>{
+    const files=new Map(),g=discovery({mode:'github',apps,write:(k,v)=>files.set(k,v)});
+    g.emit('en/'+route+'index.html',page('Release'));
+    g.emit('en/knowledge/demo/index.html',page('Review'),'2026-10-25');
+    g.emit('en/knowledge/undated/index.html',page('No date'),'2026-02-30');
+    g.finish();
+    return files.get('sitemap.xml');
+  };
+  assert.deepEqual([...run().matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map(x=>x[1]),['2026-10-15T00:00:00Z','2026-10-25']);
+  apps.get('demo')[0].v.bindingStatus='catalog';
+  assert.doesNotMatch(run(),/2026-10-15/);
 });
 
 test('the root alias uses the default English locale without a duplicate sitemap entry',()=>{

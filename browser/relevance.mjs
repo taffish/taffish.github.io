@@ -50,9 +50,20 @@ async function visit(browser,lang,width,theme){
   assert(!await js('!!'+find('[data-matches] .lookup-list li')));
   await photo('dictionary','.lx-related');
   await type('[data-lexicon] [name=q]',extract);
-  await wait('!!'+find('[data-matches] .lookup-list li > a[href*=extract_sequences]'));
-  const first=await js(find('[data-matches] .lookup-list li > a')+'.href');
-  assert.equal(new URL(first).searchParams.get('usage'),'sp_extract_sequences_named');
+  const result='[data-matches] .lookup-list li > a';
+  await wait('!!'+find(result+'[href*="usage="]'));
+  const first=await js(find(result)+'.href');
+  // New releases may offer a more direct hit. Check the exact, published
+  // scenario rather than requiring a particular App to stay at rank one.
+  const query=new URL(first).searchParams;
+  const key=query.get('app')+'/'+query.get('version');
+  const doc=JSON.parse(gunzipSync(read('data/'+key+'/interface.cwl.gz')));
+  const command=(doc.$graph||[doc]).find(p=>p.id==='#'+query.get('command'));
+  const use=command['taffish:form'].scenarios.find(s=>s.key===query.get('usage'));
+  assert(use,first);
+  const evidence=[use.label,use.doc,...use.inputs.map(ref=>command.inputs.find(i=>i.id===ref.input)?.label)].join(' ');
+  assert.match(evidence,/extract|sequences? for selected/i,first);
+  assert.match(evidence,/\bFASTA\b/i,first);
 
   await go('/'+lang+'/browse/?q='+encodeURIComponent(extract));
   const entry='[data-app-list] article:not([hidden]) .rank-hint[data-source=usage] a';

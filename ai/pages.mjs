@@ -160,7 +160,7 @@ function listed(link,caption){
 
 export function book(r,write){
   const {v,item,commands,key,doc}=r;
-  const href='../../../en/app.html?'+new URLSearchParams({app:v.app,version:v.version});
+  const href='../../../en/apps/'+key+'/';
   const src=v.repository,commit=v.raw.source.commit;
   assert.match(src,/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/);
   assert.match(commit,/^[a-f0-9]{40}$/);

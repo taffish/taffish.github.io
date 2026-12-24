@@ -8,6 +8,16 @@ const readable=s=>s.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&q
 const safeJSON=value=>JSON.stringify(value).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
 export const canonical=p=>publicSite+'/'+p.replace(/index\.html$/,'');
 
+// A version page also shows the number of releases and its default status.
+// Only release-backed editions have a dated source for all these facts.
+function releaseDate(rows){
+  if(rows.some(({v})=>v.example_reports?.length||
+    !['package','missing'].includes(v.bindingStatus)||!validDate(v.updated)))return;
+  return rows.map(({v})=>v.updated).sort().at(-1);
+}
+const validDate=s=>/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\dZ)?$/.test(s)&&
+  Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,s.length===10?10:19)===s.slice(0,19);
+
 // The same case can be produced by a workflow and assembled by a separate
 // report Flow. Mention the document once, without implying a test result.
 function mentions(rows,lang){
@@ -25,8 +35,8 @@ function mentions(rows,lang){
 // Emit semantic heads from the same tree as the visible directory. The
 // parameterised shell represents many different Apps, never a canonical App.
 export function discovery({apps,write,mode}){
-  const local=mode!=='github',urls=new Set();
-  function html(path,input){
+  const local=mode!=='github',urls=new Map();
+  function html(path,input,modified){
     const lang=path.startsWith('zh/')?'zh':'en',zh=lang==='zh';
     const label=zh?'zh-CN':'en',page=path.replace(/^(en|zh)\//,'');
     const loc=canonical(lang+'/'+page),en=canonical('en/'+page),cn=canonical('zh/'+page);
@@ -45,7 +55,8 @@ export function discovery({apps,write,mode}){
     if(local||shell)tags.push('<meta name="robots" content="noindex,follow">');
     tags.push('<meta name="description" content="'+esc(desc)+'">');
     if(!shell){
-      if(!duplicate)urls.add(loc);
+      if(page==='index.html'||page==='ai/index.html')
+        tags.push('<link rel="describedby" href="/llms.txt">');
       tags.push('<link rel="canonical" href="'+loc+'">');
       for(const [key,url] of [['en',en],['zh-CN',cn],['x-default',en]])
         tags.push('<link rel="alternate" hreflang="'+key+'" href="'+url+'">');
@@ -59,9 +70,11 @@ export function discovery({apps,write,mode}){
       if(match){
         const [,app,version]=match,group=apps.get(app);
         assert(group?.length);
+        modified=releaseDate(group);
         if(version){
           const row=group.find(r=>r.v.version===version);
           assert(row);
+          tags.push('<link rel="alternate" type="text/markdown" href="/ai/'+app+'/'+version+'/index.md">');
           if(row.v.example_reports)data.mentions=mentions([row],lang);
           data['@type']='WebPage';
           data.mainEntity={'@type':'SoftwareApplication',name:app,softwareVersion:version,url:loc,
@@ -80,6 +93,7 @@ export function discovery({apps,write,mode}){
           });
         data.mainEntity={'@type':'ItemList',numberOfItems:list.length,itemListElement:list};
       }
+      if(!duplicate)urls.set(loc,validDate(modified)?modified:null);
       tags.push('<script type="application/ld+json">'+safeJSON(data)+'</script>');
     }
     body=body.replace(/<head>[\s\S]*?<\/head>/i,head=>head
@@ -91,19 +105,19 @@ export function discovery({apps,write,mode}){
     assert(start>=0&&end>start,'Missing page footer: '+path);
     body=body.slice(0,start)+footer(lang)+body.slice(end+9);
     const guide='<a href="/'+lang+'/knowledge/">'+(zh?'复现指南':'Reproduction guide')+'</a>';
-    if(page==='index.html')body=body.replace(/(<section class="disc-hero"[\s\S]*?<\/nav>)/,
-      group=>group.replace('</nav>',' '+guide+'</nav>'));
+    if(page==='index.html')body=body.replace(/(<section class="disc-hero"[\s\S]*?)(<\/nav>\s*<\/section>)/,
+      (_,hero,end)=>hero+' '+guide+' <a href="/'+lang+'/ai/">'+(zh?'AI 阅读入口':'AI reference')+'</a>'+end);
     write(path,body);
   }
   function finish(){
-    const locations=[...urls].sort();
+    const locations=[...urls.keys()].sort();
     assert(locations.length<=50000);
     const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-      locations.map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n';
+      locations.map(u=>'<url><loc>'+esc(u)+'</loc>'+(urls.get(u)?'<lastmod>'+urls.get(u)+'</lastmod>':'')+'</url>').join('\n')+'\n</urlset>\n';
     assert(Buffer.byteLength(xml)<50_000_000);
     write('sitemap.xml',xml);
     write('robots.txt',local?'User-agent: *\nDisallow: /\n':'User-agent: *\nAllow: /\nSitemap: '+publicSite+'/sitemap.xml\n');
     return {urls:locations.length,local};
   }
-  return {emit:(path,body)=>path.endsWith('.html')?html(path,body):write(path,body),finish};
+  return {emit:(path,body,modified)=>path.endsWith('.html')?html(path,body,modified):write(path,body),finish};
 }

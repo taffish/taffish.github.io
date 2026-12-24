@@ -47,7 +47,7 @@ export async function disable(browser){
   const {call,go,size}=await browser.tab({clipboard:false});
   await call('Emulation.setScriptExecutionDisabled',{value:true});
   await call('Network.setCacheDisabled',{cacheDisabled:true});
-  async function find(url,selector) {
+  async function find(url,selector,inspect=id=>id) {
     assert.equal(url.origin,origin);
     await go(url.pathname+url.search);
     for(let i=0;i<180;i++){
@@ -58,7 +58,8 @@ export async function disable(browser){
       // the requested URL and its own element, never a previous page.
       try{
         const {nodeId}=await call('DOM.querySelector',{nodeId:root.nodeId,selector});
-        if(nodeId)return nodeId;
+        // Extraction must use the same live document as the match.
+        if(nodeId)return await inspect(nodeId);
       }catch(e){if(!/Could not find node with given id/.test(e.message))throw e}
     }
     throw Error('Missing '+selector+' at '+url);

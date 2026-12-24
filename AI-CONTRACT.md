@@ -1,5 +1,11 @@
 # Hub 公开查询约定 · App Reader
 
+只读 HTML 时，从首页进入 `/{lang}/ai/`（`lang` 为 `zh` 或 `en`），按应用选择完整版本；
+或从 `/{lang}/ai/tasks/` 按中英文任务查找。与网页搜索共用词表与排序，每个任务对每个应用列一条线索。
+`data-level="usage"` 指向一个匹配的版本及命令原文，`metadata` 仅匹配简介或标签。未列出不表示不支持。
+版本页的代表用法只列部分参数与原始 CWL 类型；完整条件、示例和绑定仍以对应版本的原文为准。
+当阅读工具无法打开 JSON 或 Markdown 时，仅报告可见事实；不要把读取失败当作 `missing`。
+
 按任务找流程：从本站 `llms.txt` 读取 `data/flow-directory.json`（`hub-flow-directory/1`），
 在 `groups[].flows[]` 查找方向、角色、标题、代表输入与产物。按该 JSON 自身的位置解析 `directory`，
 再从 App 目录选择精确包装版。已知 App 时可直接读 App 目录，不必绕路。

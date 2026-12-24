@@ -42,7 +42,7 @@ function audit(name){
     assert(body.startsWith(prefix)&&body.endsWith(');'),key);
     return JSON.parse(body.slice(prefix.length,-2));
   }
-  const {v}=shard('meta'),{rows}=shard('lex');
+  const {v,intents,b}=shard('meta'),{rows}=shard('lex');
   same(v.map(([app,version])=>app+'/'+version),editions.keys(),'indexed editions');
   for(const [,i,family] of rows){
     const [app,version]=v[i];
@@ -54,9 +54,48 @@ function audit(name){
   const all=[...apps.keys()];
   const lists={browse:all,flows:all.filter(k=>apps.get(k).versions[0].kind==='flow'),
     tasks:all.filter(k=>apps.get(k).families.size)};
-  const directories={};
+  const directories={},leads={};
   for(const lang of ['zh','en']){
     assert(read(lang+'/app.html').length);
+    const home=read(lang+'/index.html'),guide=read(lang+'/ai/index.html');
+    assert(home.includes('href="/'+lang+'/ai/"'));
+    assert(!home.match(/<nav data-research-hits[^>]*>[\s\S]*?<\/nav>/)?.[0].includes('/ai/'));
+    same(anchors(guide).map(([,tag])=>attr(tag,'href')[1]).filter(s=>s.startsWith('/'+lang+'/apps/')),
+      all.map(app=>'/'+lang+'/apps/'+app+'/'),lang+' AI directory');
+    assert(guide.includes('href="/'+lang+'/ai/tasks/"'));
+    const sections=[...read(lang+'/ai/tasks/index.html').matchAll(/<section id="([a-z]+)">([\s\S]*?)<\/section>/g)];
+    same(sections.map(x=>x[1]),intents,lang+' tasks');
+    const counts=leads[lang]={tasks:sections.length,usage:0,metadata:0};
+    const blocks=new Map();
+    for(const [,task,section] of sections){
+      const expected=new Map(),matched=new Set();
+      for(const [id,indices] of shard('t'+task)){
+        const usage=id>=v.length;
+        const block=Math.floor(id/b);
+        if(usage&&!blocks.has(block))blocks.set(block,shard('r'+block));
+        const record=usage&&blocks.get(block)[id%b];
+        if(usage)assert.equal(record[0],'usage');
+        for(const i of indices){
+          const [name,version]=v[i],key=name+'/'+version;
+          if(usage||!expected.has(name))expected.set(name,usage?'usage':'metadata');
+          matched.add(key+(usage?'/'+record[1].split('/')[1]+'.md':''));
+        }
+      }
+      for(const [,level,body] of section.matchAll(/<p data-level="(usage|metadata)">.*?<\/p><div class="ai-hits">(.*?)<\/div>/g)){
+        for(const [,pair] of body.matchAll(/<span>(.*?)<\/span>/g)){
+          const links=anchors(pair).map(([,tag])=>attr(tag,'href')[1]);
+          const [,name,version]=links[0].match(new RegExp('^/'+lang+'/apps/([^/]+)/([^/]+)/$'));
+          assert.equal(expected.get(name),level,task+' '+name);
+          const key=name+'/'+version;
+          assert.equal(links.length,level==='usage'?2:1);
+          if(level==='usage')assert(links[1].startsWith('/ai/'+key+'/commands/'));
+          assert(matched.has(key+(level==='usage'?'/'+links[1].split('/').pop():'')),task+' '+key);
+          expected.delete(name);
+          counts[level]++;
+        }
+      }
+      assert.equal(expected.size,0,lang+' '+task);
+    }
     for(const [app,{versions,families}] of apps){
       const path=lang+'/apps/'+app+'/index.html';
       const listing=read(path).match(/<ul class="listing">([\s\S]*?)<\/ul>/)?.[1];
@@ -98,9 +137,14 @@ function audit(name){
           assert(visible.match(/\d+/g)?.includes(String(count)),where+' visible count');
         }
       }
-      verify('data-app-link','app.html?'+new URLSearchParams({app,version:versions[0].version}));
+      verify('data-app-link','apps/'+app+'/'+versions[0].version+'/');
       verify('data-versions-link','apps/'+app+'/',versions.length);
       verify('data-uses-link','tasks/by-app/'+app+'/index.html',families.size);
+      if(!isDict){
+        const releases=links.filter(([,tag])=>attr(tag,'data-v'));
+        assert.deepEqual(releases.map(([,tag])=>[attr(tag,'data-v')[1],target(tag,path)]),
+          versions.map(v=>[v.version,origin+lang+'apps/'+app+'/'+v.version+'/']),label+' releases');
+      }
       stats.names++;
       stats.versions++;
       if(families.size)stats.uses++;
@@ -114,7 +158,7 @@ function audit(name){
   assert.equal(realpathSync(join(root,name)),site,'preview pointer changed during audit');
   return {name,receipt,index:atlas.index_commit,versions:editions.size,apps:apps.size,flows:lists.flows.length,
     withUsages:lists.tasks.length,withoutUsages:apps.size-lists.tasks.length,entries:rows.length,
-    groups:all.reduce((n,k)=>n+apps.get(k).families.size,0),directories};
+    groups:all.reduce((n,k)=>n+apps.get(k).families.size,0),directories,leads};
 }
 
 const args=process.argv.slice(2);

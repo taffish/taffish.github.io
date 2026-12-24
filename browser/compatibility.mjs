@@ -53,8 +53,8 @@ try{
   const plain=await disable(browser);
   for(const path of ['/','/browse/','/flows/','/zh/notices.html','/en/notices.html']){
     const url=new URL(path,origin);
-    const nodeId=await plain.find(url,'html[lang="'+(path.startsWith('/zh/')?'zh-CN':'en')+'"] body:has(footer a[href^="mailto:"])');
-    const {outerHTML}=await plain.call('DOM.getOuterHTML',{nodeId});
+    const {outerHTML}=await plain.find(url,'html[lang="'+(path.startsWith('/zh/')?'zh-CN':'en')+'"] body:has(footer a[href^="mailto:"])',
+      nodeId=>plain.call('DOM.getOuterHTML',{nodeId}));
     assert(outerHTML.includes('mailto:support@taffish.com')&&outerHTML.includes('10.1093/bioinformatics/btag825'));
     if(path.includes('notices'))assert(outerHTML.includes('content-license.txt'));
     report.checks.push(['no-js',path]);

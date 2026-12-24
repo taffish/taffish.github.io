@@ -22,6 +22,8 @@ function staticLinks(html,file){
     const u=new URL(s.replaceAll('&amp;','&'),'https://preview.invalid/'+file);
     if(/^\/(en|zh)\/apps\/[\w.+-]+\/(?:[\w.+-]+\/)?$/.test(u.pathname))return all;
     if(u.origin!=='https://preview.invalid'||!/^\/(en|zh)\/apps\//.test(u.pathname))return all;
+    const overview=u.pathname.match(/^(\/(?:en|zh)\/apps\/([^/]+)\/([^/]+)\/)index\.html$/);
+    if(overview&&valid(overview[2])&&valid(overview[3])&&!u.search&&!u.hash)return 'href="'+overview[1]+'"';
     return 'href="'+livePath(u).replaceAll('&','&amp;')+'"';
   });
 }
@@ -77,7 +79,7 @@ export function buildPortal({versions,rows,index={},write,indexCommit,generation
     categories:[],keywords:[],dependencies:[],...v,
     url:'apps/'+id(v)+'/index.html',help_url:v.help?'apps/'+id(v)+'/help/index.html':null,
   }))});
-  const {usageCounts,...search}=buildSearch(ctx);
+  const {usageCounts,leads,...search}=buildSearch(ctx);
   const browse=buildBrowse({...ctx,usageCounts});
-  return {browse,search};
+  return {browse,search,leads};
 }

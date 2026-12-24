@@ -38,10 +38,6 @@
       return {section,area,rows,slot:section.querySelector('.fd-items'),toggle:section.querySelector('[data-expand]')};
     });
     const rows=groups.flatMap(g=>g.rows).sort((a,b)=>a.node.dataset.app.localeCompare(b.node.dataset.app,'en'));
-    // The raw HTML opens the version landing even when scripts are blocked.
-    if(window.hubURL)for(const a of all('.fd-versions a')){
-      a.href=window.hubURL(a.pathname+'index.html');
-    }
     function sync(){
       if(!/^https?:$/.test(location.protocol))return;
       const url=new URL(location.href), p=url.searchParams;

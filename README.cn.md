@@ -8,6 +8,7 @@
 
 - 中英文入口分别是 `/zh/` 和 `/en/`。旧站首页、`/browse/` 和 `/flows/` 继续识别语言与列表偏好，链接显式指定的语言优先。原工作流专题和示例报告保留原址。
 - 无脚本阅读从 `/llms.txt` 或 `/ai/{app}/index.json` 开始。相对链接按声明文件自身位置解析；使用前核对完整版本、来源和摘要。
+- 只读 HTML 时，从首页的「AI 阅读入口」进入[应用目录](https://taffish.github.io/zh/ai/)或[按任务查找](https://taffish.github.io/zh/ai/tasks/)。双语任务目录复用搜索结果，用法线索指向一个匹配版本与命令原文；仅简介匹配不代表确认支持。版本页只展示部分参数，不是完整调用。
 - 构建时固定 [TAFFISH Index](https://github.com/taffish/taffish-index) 提交及其指定的 [Interface Catalog](https://github.com/taffish/interface-catalog) 快照。每版只认一个绑定：随包原件、库内单版压缩包或明确缺件。核实为 ready 的正式英文 help-v1 才生成结构化指南；缺件保留本版资料，不借用别版。绑定不明或核验失败会中止构建。
 - 来源与覆盖率见 `/build-receipt.json`。`bindings_verified` 表示已声明的绑定均核实，不等于全库已有描述。普通新版本进入 Index 后自动收录；教学页、流程图和公开报告另行维护。
 

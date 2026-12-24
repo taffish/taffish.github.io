@@ -3,6 +3,7 @@
 在构建目录运行 `node serve.mjs` 后，于另一终端执行 `node browser/check.mjs`。默认使用当前 `dist-approved`、127.0.0.1:49864 和本机 Chrome。可用 CHROME_PATH 指定浏览器、FORGE_PORT 对齐自选端口。测试使用临时配置，只访问回环地址。每轮前后比较本地与 HTTP 收据，报告和截图单独保存在 `browser/evidence/`。
 
 - compatibility：旧站偏好、筛选链接、中英文声明、论文与邮箱、无脚本入口和窄屏页脚。
+- ai-reading：双语首页、AI 阅读页、按任务查找与切换语言。禁用脚本时经应用目录进入精确版本，展开命令原文，核对 Markdown 摘要和 CWL 参数类型；开启脚本时核对版本、任务锚点与代表用法落点。留中文手机深色、英文桌面浅色截图，可单跑 `node browser/ai-reading.mjs`。
 - release：双语、窄屏深色、按需读取、准确版本与依赖、命令编辑和引用、无 JS 的 AI 路径。
 - guide：从首页的任务加参数查询，到按版本浏览、全表分页、类别、命令与参数、语言、历史往返、试填及复制。按钮和链接在对应语言实测。
 - directory：应用与工作流目录、筛选、分页、版本与无脚本链接。

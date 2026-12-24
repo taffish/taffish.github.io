@@ -101,7 +101,9 @@ for(const app of apps){
         const landing=read(lang+'/apps/'+id+'/index.html').toString();
         for(const h of picks){
           const dest=livePath('/'+lang+'/apps/'+id+'/commands/'+h.command+'/index.html?usage='+h.usage+'#usage-'+h.usage);
-          for(const page of [body,landing])assert(page.replaceAll('&amp;','&').includes('href="'+dest+'"'),base+' '+dest);
+          assert(body.replaceAll('&amp;','&').includes('href="'+dest+'"'),base+' '+dest);
+          const sheet='/ai/'+id+'/commands/'+h.command+'.md';
+          assert(landing.replaceAll('&amp;','&').includes('data-reader="'+dest+'"><a href="'+sheet+'"'),base+' '+dest);
         }
         assert.equal((body.match(/<option value="\/(en|zh)\/app\.html\?/g)??[]).length,group.length>1?group.length:0,base);
         assert(body.includes('/data/'+id+'/record.json'),base);

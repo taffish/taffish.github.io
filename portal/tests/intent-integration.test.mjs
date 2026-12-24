@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {buildSearch} from '../search.mjs';
+import {buildSearch,taskLeads} from '../search.mjs';
 import lex from '../static/assets/lex-model.js';
 
 // Synthetic projections of English-only interfaces. The search builder gets
@@ -76,6 +76,21 @@ function engine(rows){
   };
 }
 const find=engine(rows);
+test('static bilingual task leads use the matching release, prefer guide evidence, and drop withdrawn uses',()=>{
+  const versions=[['demo',current,'',true],['demo',older,'',false],['other',current,'',true]];
+  const records=[null,null,null,['usage','commands/arrange/index.html#usage-case0']];
+  const project=hits=>taskLeads(new Map([['sort',hits]]),versions,records)[0];
+  const metadata=[[0,[0],40,[],'','',[]],[2,[2],20,[],'','',[]]];
+  const task=project([...metadata,[3,[1],30,[],'','',[]]]);
+  assert.equal(task.zh,'排序');
+  assert.equal(task.en,'sort');
+  assert.deepEqual(task.usage,[{app:'demo',version:older,slug:'arrange'}]);
+  assert.deepEqual(task.metadata,[{app:'other',version:current}]);
+  const withdrawn=project(metadata);
+  assert.deepEqual(withdrawn.usage,[]);
+  assert.deepEqual(withdrawn.metadata,[{app:'demo',version:current},{app:'other',version:current}]);
+});
+
 test('a newly indexed command follows only this revision’s referenced result',async()=>{
   function snapshot(resultKey){
     const cmd=entry('metrics','Inspect FASTQ records');

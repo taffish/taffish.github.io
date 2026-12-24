@@ -35,7 +35,26 @@ function rewrite(body,base){
   });
 }
 
-window.hubPath=virtualPath;window.hubURL=livePath;})();
+window.hubPath=virtualPath;window.hubURL=livePath;
+
+// Upgrade the actual href before directory filters capture it. Preserve native
+// new-tab behavior and leave release lists, reader tabs and anchored links alone.
+function releaseLinks(root){
+  for(const a of root.querySelectorAll('a[href*="/apps/"]')){
+    const path=a.getAttribute('href').match(/^\/(?:en|zh)\/apps\/([^/]+)\/([^/]+)\/$/);
+    if(path&&valid(path[1])&&valid(path[2]))a.href=livePath(path[0]+'index.html');
+  }
+}
+function mount(){
+  releaseLinks(document);
+  // The old ?pkg=&ver= bookmarks use inert links inside Browse templates.
+  for(const t of document.querySelectorAll('template[data-version-links]'))releaseLinks(t.content);
+}
+if(!location.pathname.endsWith('/app.html')){
+  mount();
+  window.addEventListener('atlas-content-mounted',mount);
+}
+})();
 // The canonical English page is regular HTML. Localized copies and duplicate
 // builder lists use compressed, integrity-checked deltas against that page.
 (() => {

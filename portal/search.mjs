@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {localized} from './text.mjs';
 import lex from './static/assets/lex-model.js';
 import {taskLists} from './lexicon.mjs';
-import {overview,project,titleAndNames,facets,taskHints} from '../runtime/live/task-index.mjs';
+import {intent,overview,project,titleAndNames,facets,taskHints} from '../runtime/live/task-index.mjs';
 export {titleAndNames,facets,taskHints};
 const bucket=key=>{
   let h=2166136261;
@@ -52,6 +52,24 @@ export function commandNames(p){
 const indexedPath=(version,rel)=>version[2].replace(/index\.html$/,'')+rel.replace(/#(usage|parameter)-(.+)$/,'?$1=$2#$1-$2');
 const get=(m,k,make=()=>[])=>{if(!m.has(k))m.set(k,make());return m.get(k)};
 
+
+// One lead per App, selected by the same ranking and edition preferences as
+// the interactive search. This view exists only in memory during generation.
+export function taskLeads(tasks,versions,records){
+  return [...tasks].sort(sortKeys).map(([key,hits])=>{
+    const q={key,types:[]},usage=[],metadata=[];
+    for(const {id,app,version,source} of intent.rank(q,hits,{v:versions}).apps.values()){
+      if(source==='metadata')metadata.push({app,version});
+      else {
+        const [kind,path]=records[id];
+        assert.equal(kind,'usage');
+        const [,slug]=path.match(/^commands\/([^/]+)\/index\.html#usage-/);
+        usage.push({app,version,slug});
+      }
+    }
+    return {key,zh:intent.describe(q,true),en:intent.describe(q,false),usage,metadata};
+  });
+}
 
 export function buildSearch({seed,save,write,rows,versions:live,compare,apps}){
   const size=64;
@@ -178,6 +196,6 @@ export function buildSearch({seed,save,write,rows,versions:live,compare,apps}){
   const {count:topics,data,usageCounts}=taskLists({seed,save,versions,records,tagged,editions,compare,facets,indexedPath,apps});
   bytes+=emitShard('lex',data);
   bytes+=emit(write,'meta',{v:versions,b:size,default:pack(defaults),owners,intents:[...tasks.keys()].sort(),integrity});
-  return {usageCounts,schema:'atlas-search/1',index_records:Object.values(by_kind).reduce((a,b)=>a+b,0),
+  return {usageCounts,leads:taskLeads(tasks,versions,records),schema:'atlas-search/1',index_records:Object.values(by_kind).reduce((a,b)=>a+b,0),
     by_kind,unique_projections:records.length,posting_shards:extra.length,topics,lazy_search_bytes:bytes};
 }

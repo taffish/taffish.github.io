@@ -23,15 +23,51 @@ function version(app,commands=[],overrides={}){
   const v={app,command:'taf-'+app,version:'1.0-r1',summary:'Demo',...overrides};
   return {v,commands,item:{version:v.version,interface:commands.length?'original':null}};
 }
-function render(apps){
+function render(apps,localOnly=false){
   const out=new Map();
-  nav({apps,write(path,body){
+  nav({apps,localOnly,write(path,body){
     assert(!out.has(path));
     if(!path.endsWith('.json'))assert(size(body)<=CAP,path);
     out.set(path,body);
   }});
   return out;
 }
+test('llms.txt lists one relative resource per line and covers every discovery shard',()=>{
+  const initials=[...'abcdefghijklmnopqrstuvwxyz0123456789'];
+  const terms=[...initials,'中文'].map(k=>k+'demo');
+  const command={p:{id:'#demo',baseCommand:terms},uses:[],fields:terms.map(id=>({i:{id}}))};
+  const apps=new Map(initials.map(k=>[k,[version(k,[command],{keywords:terms})]]));
+  const out=render(apps,true),manifest=out.get('llms.txt');
+  const [intro,...sections]=manifest.trimEnd().split('\n## ');
+  assert.match(intro,/^# TAFFISH Hub · local preview\n\n> [^\n]+\n\n/);
+  assert.doesNotMatch(intro,/^Base URL:|\]\(/m);
+  for(const note of ['versions[].lookup','versions[].worksheet','versions[].example_reports','status missing',
+    'default_version','input_sha256','Do not send private paths'])assert(intro.includes(note),note);
+  const targets=[];
+  for(const section of sections){
+    const [name,blank,...links]=section.split('\n');
+    assert(name&&blank===''&&links[0]);
+    for(const line of links.filter(Boolean)){
+      const match=line.match(/^- \[[^\]]+\]\(([^)]+)\): (.+)$/);
+      assert(match,line);
+      assert(!match[2].includes(']('),line);
+      const path=match[1];
+      assert.equal(new URL(path,'file:///mirror/llms.txt').href,'file:///mirror/'+path);
+      targets.push(path);
+    }
+  }
+  const shards=[...out.keys()].filter(path=>/^ai\/(letters|topics|entries|options)\/\w+\.md$/.test(path));
+  assert.equal(shards.length,initials.length+3*terms.length);
+  assert.deepEqual(targets.sort(),[...shards,'ai/index.json','build-receipt.json','ai/knowledge/index.md',
+    'ai/compare/index.md','data/flow-directory.json','en/ai/','zh/ai/','en/ai/tasks/','zh/ai/tasks/','en/index.html','zh/index.html'].sort());
+});
+
+test('an empty catalogue keeps the public title and omits empty letter lists',()=>{
+  const manifest=render(new Map()).get('llms.txt');
+  assert.match(manifest,/^# TAFFISH Hub\n\n> /);
+  assert.doesNotMatch(manifest,/^## By /m);
+});
+
 test('one use supplies the same bilingual task and format leads to portal and AI',()=>{
   const hints=taskHints(p,s);
   assert.deepEqual(hints.actions,['statistics']);
@@ -100,12 +136,15 @@ test('large postings keep every App reachable through capped Markdown continuati
     return [name,[version(name,[],{keywords:['shared']})]];
   }));
   const out=render(apps),seen=new Set();
-  let file='s.md';
+  let file='s.md',pages=0;
   while(file){
     const page=out.get('ai/topics/'+file);
+    pages++;
     assert.match(page,/- shared: /);
     for(const [,name] of page.matchAll(/\[(demo\d+)\]/g))seen.add(name);
     file=page.match(/\[Next\]\((.+?)\)/)?.[1];
   }
+  assert(pages>1);
+  assert(out.get('llms.txt').includes('](ai/topics/s.md): '+pages+' pages.'));
   assert.deepEqual(seen,new Set(apps.keys()));
 });

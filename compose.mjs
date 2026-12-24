@@ -14,6 +14,7 @@ import {landings,highlights} from './portal/landings.mjs';
 import {localized} from './portal/text.mjs';
 import {repeatGuide} from './portal/repeat.mjs';
 import {knowledge} from './portal/knowledge.mjs';
+import {aiGuide} from './portal/ai-guide.mjs';
 import {order} from './runtime/live/overview.mjs';
 const counts=()=>({files:0,bytes:0,apps:0,versions:0,missing:0,unknown:0,conflict:0,helpV1:0,commands:0,uses:0,examples:0,parameters:0,sharedDefinitions:0,stepLinks:0,manualSteps:0,
   totalUses:0,shownExamples:0,allExamples:0,allParameters:0,sharedBytes:0,sharedBundles:0,sharedEntries:0});
@@ -118,8 +119,9 @@ export function compose({data,tree,site,previous,generator,input,mode}){
   nav({write,apps,versions,indexCommit,generation,interfaceSource:index.interface_source,preview,localOnly:mode!=='github',input,generator});
   write('versions.json',JSON.stringify({schema:'atlas/1',index_commit:indexCommit,index_sha256:indexSha,generation,
     versions:versions.map(publicRow),locales:['zh','en'],url_base:'{locale}/'}));
-  buildPortal({write:geo.emit,versions,rows,index,indexCommit,generation,compare:true});
+  const {leads}=buildPortal({write:geo.emit,versions,rows,index,indexCommit,generation,compare:true});
   landings({apps,write:geo.emit});
+  aiGuide({apps,leads,write:geo.emit});
   const evidence=knowledge(geo.emit);
   const discoveryInfo=geo.finish();
   for(const [path,b] of data.retained??[])write(path,b);

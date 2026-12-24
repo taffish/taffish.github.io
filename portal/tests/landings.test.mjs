@@ -53,6 +53,20 @@ test('Bilingual static entry points pin exact evidence even for a local, non-def
   assert.match(get('en/apps/fixture/3.0-r1'),/Display &lt;text&gt;/);
 });
 
+test('Static input hints follow the exact scenario and preserve types and the original field sheet',()=>{
+  const row=record('1.0-r1',{source:'catalog'}),c=row.commands[0];
+  c.p.inputs=[{id:'out',type:['null','string'],default:'<value>',inputBinding:{prefix:'--out'}},
+    {id:'secret',type:'long'},{id:'nested',type:'File'}];
+  c.uses[0].s.common=[{input:'out'},{input:'nested',segments:['subfield']}];
+  c.uses[0].s.inputs=[{input:'secret'}];
+  const page=build(row)('en/apps/fixture/1.0-r1');
+  assert.match(page,/out --out \[&quot;null&quot;,&quot;string&quot;\] CWL default=.*&lt;value&gt;/);
+  assert.doesNotMatch(page,/secret|nested|<value>/);
+  assert(page.includes('<a href="/ai/fixture/1.0-r1/commands/mode.md">#mode</a>'));
+  assert(page.includes('href="/ai/fixture/1.0-r1/lookup.json"'));
+  assert(page.includes('href="/data/fixture/1.0-r1/interface.cwl.gz"'));
+});
+
 test('No inferred default, no stale translation, no silent cross-version substitution',()=>{
   const a=record('2.0+ab-r1',{source:'package',stamp:2});
   const get=build(a,record('1.0-r1'));
