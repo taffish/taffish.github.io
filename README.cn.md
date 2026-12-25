@@ -28,7 +28,11 @@ node serve.mjs
 
 使用 [Pages 工作流](.github/workflows/hub-pages.yml)时，发布来源应为 **GitHub Actions**，而非源码分支。main 推送与 PR 均检查，手动运行默认仅校验（`check_only`）；勾选 `cold_cache` 从空缓存验证。只有正式仓库的 main 在 `HUB_PAGES_ENABLED=true` 时才可部署，上传目录仅为校验后的 `.work/github/current/site`。
 
-每小时第 43 分钟（UTC）对比 Index 和**已上线**收据。仅生成时间变化可沿用上次构建；新增应用、版本、绑定、参数库修订或生成器变更会进入验证。错误输入不替换站点，部署失败可重试。上线后在与发布版一致的源码下用 `node health.mjs` 独立核对最近一次已结束的定时运行和公开收据。[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或被停用，检查命令只读，不会自动启用任务。
+[Index 配置通知](https://github.com/taffish/taffish-index/blob/main/README.cn.md#发布后通知-hub)后，每次成功发布新索引都会请求本工作流在 `main` 上检查更新。该请求使用 `workflow_dispatch`，设置 `index_refresh=true`、`check_only=false`，沿用默认的 `cold_cache=false`。普通手动运行保留默认选项即可。仅校验或冷缓存复验都会执行完整检查。Hub 无需保存跨仓库密钥。
+
+收到通知和每小时第 43 分钟（UTC）的定时检查都会对比最新 Index 与**已上线**收据。仅生成时间变化可沿用上次构建。新增应用、版本、绑定、参数库修订或生成器变更会进入验证。部署前再次核对两个仓库的最新提交。通知缺失时仍有定时检查，错误输入不替换站点，部署失败可重试。
+
+上线后可查看 [Pages 运行记录](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml)和[公开收据](https://taffish.github.io/build-receipt.json)。在与发布版一致的源码下用 `node health.mjs` 独立核对最近一次已结束的定时运行和公开收据。[GitHub 定时任务](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或被停用，检查命令只读，不会自动启用任务。
 
 ## 论文、联系与许可
 

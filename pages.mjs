@@ -10,7 +10,7 @@ import {verify} from './verify.mjs';
 import {head,probeIndex} from './ingest/index.mjs';
 import {readJSON} from './pipeline.mjs';
 
-// Manual checks and pull requests always validate the complete source.
+// Only an explicit release request can deploy from workflow_dispatch.
 export function enabled(env){
   return env.ENABLED==='true'&&env.GITHUB_REPOSITORY==='taffish/taffish.github.io'&&
     env.GITHUB_REF==='refs/heads/main'&&(['push','schedule'].includes(env.GITHUB_EVENT_NAME)||
@@ -27,8 +27,10 @@ export function published(r){
 export async function probe(env,{latest=head,read=fetch,fingerprint=probeIndex,note=()=>{}}={}){
   const allow=enabled(env);
   const outcome=(refresh,reason)=>{note(reason);return {refresh,allow}};
-  if(env.GITHUB_EVENT_NAME!=='schedule')return outcome(true,allow?'release check':'validation only');
-  if(!allow)return outcome(false,'scheduled deployment disabled');
+  const indexRefresh=env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.INDEX_REFRESH==='true'&&
+    env.VERIFY_ONLY==='false'&&env.COLD_CACHE!=='true';
+  if(env.GITHUB_EVENT_NAME!=='schedule'&&!indexRefresh)return outcome(true,allow?'release check':'validation only');
+  if(!allow)return outcome(false,indexRefresh?'Index refresh disabled':'scheduled deployment disabled');
   const index=await latest();
   assert.match(index,/^[0-9a-f]{40}$/);
   const response=await read('https://taffish.github.io/build-receipt.json?index='+index,

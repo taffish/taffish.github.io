@@ -12,6 +12,10 @@ on:
         description: 'Check without restoring cache / 从空缓存复验'
         type: boolean
         default: false
+      index_refresh:
+        description: 'Check for Index changes before deployment / 部署前先检查 Index 变化'
+        type: boolean
+        default: false
   push:
     branches: [main]
   pull_request:
@@ -43,6 +47,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           ENABLED: ${{ vars.HUB_PAGES_ENABLED }}
           VERIFY_ONLY: ${{ inputs.check_only }}
+          COLD_CACHE: ${{ inputs.cold_cache }}
+          INDEX_REFRESH: ${{ inputs.index_refresh }}
         run: node pages.mjs --probe
   build:
     needs: gate

@@ -28,7 +28,11 @@ Open [the preview](http://127.0.0.1:49864/en/). In another terminal run `node br
 
 Use [the Pages workflow](.github/workflows/hub-pages.yml) with Pages set to **GitHub Actions**, not a source branch. It checks main pushes and pull requests. Manual runs default to validation only (`check_only`); `cold_cache` ignores restored inputs and output. Only the official repository's main branch with `HUB_PAGES_ENABLED=true` can deploy. Only the verified `.work/github/current/site` is uploaded.
 
-Hourly checks (minute 43 UTC) compare the Index with the **published** receipt. A timestamp-only change may keep the previous build. A new App, release, binding, catalog revision or generator change triggers validation. Invalid sources stop publication; failed deployments remain retryable. After launch, use `node health.mjs` from the deployed revision to check the last completed scheduled run and public receipt independently. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed or disabled; the check does not enable them.
+Once [Index notifications](https://github.com/taffish/taffish-index/blob/main/README.md#notify-hub-after-publication) are configured, each new Index publication requests a check on Hub's `main` via `workflow_dispatch` with `index_refresh=true`, `check_only=false` and the default `cold_cache=false`. Leave the defaults in place for an ordinary manual check. Validation-only and cold-cache runs always perform a full check. Hub needs no cross-repository secret.
+
+Notifications and hourly checks (minute 43 UTC) compare the latest Index with the **published** receipt. A timestamp-only change may keep the previous build. A new App, release, binding, catalog revision or generator change triggers validation. The deployment job rechecks both repository heads. Hourly checks cover missed notifications. Invalid sources stop publication and failed deployments remain retryable.
+
+Check the [Pages runs](https://github.com/taffish/taffish.github.io/actions/workflows/hub-pages.yml) and [live receipt](https://taffish.github.io/build-receipt.json). Use `node health.mjs` from the deployed revision to check the last completed scheduled run and public receipt independently. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed or disabled. The check does not enable them.
 
 ## Citation, contact and licenses
 
